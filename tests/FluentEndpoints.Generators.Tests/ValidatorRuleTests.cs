@@ -136,6 +136,16 @@ public class ValidatorRuleTests
     }
 
     [Fact]
+    public async Task AddValidation_Through_A_Parenthesized_Method_Group_Is_Reported_On_The_Whole_Call()
+    {
+        var run = await Run("Note note", "(builder.MapPut(\"/subject\").AddValidation<Clock>)()");
+
+        GeneratorRunner.Reported(run)
+            .ShouldBe([("FE0010", "(builder.MapPut(\"/subject\").AddValidation<Clock>)()", Unfit("Clock"))]);
+        run.CompilationDiagnostics.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task AddValidation_With_A_Validator_For_Another_Type_Is_Reported()
     {
         var run = await Run("Note note", "builder.MapPut(\"/subject\").AddValidation<StrictAddressValidator>()");

@@ -366,6 +366,52 @@ public class ValidationGenerationTests
     }
 
     [Fact]
+    public async Task A_Body_And_An_Inferred_Body_Parameter_Each_Get_Their_Key_Map()
+    {
+        var run = await GeneratorRunner.RunAsync(
+            """
+            using System;
+            using System.Diagnostics.CodeAnalysis;
+            using System.Text.Json.Serialization;
+            using FluentEndpoints;
+            using Microsoft.AspNetCore.Mvc;
+
+            namespace TestApp;
+
+            sealed record Note([property: JsonPropertyName("t")] string Text);
+
+            sealed class Tag : IParsable<Tag>
+            {
+                [JsonPropertyName("l")]
+                public string Label { get; set; } = "";
+
+                public static Tag Parse(string s, IFormatProvider? provider) => new();
+
+                public static bool TryParse(
+                    [NotNullWhen(true)] string? s,
+                    IFormatProvider? provider,
+                    [MaybeNullWhen(false)] out Tag result)
+                {
+                    result = new();
+                    return true;
+                }
+            }
+
+            sealed class Search : IEndpoint
+            {
+                public static void Map(IEndpointBuilder builder) => builder.MapGet("/search");
+
+                public string Handle([FromBody] Note note, Tag[] tags) => "";
+            }
+            """);
+        var keys = run.Sources[GeneratorRunner.ValidationHintName].ReplaceLineEndings();
+
+        run.CompilationDiagnostics.ShouldBeEmpty();
+        keys.ShouldContain("new(\"Text\", \"t\"),");
+        keys.ShouldContain("new(\"Label\", \"l\"),");
+    }
+
+    [Fact]
     public async Task A_Body_Without_Json_Renames_Gets_No_Key_Map()
     {
         var run = await GeneratorRunner.RunAsync(
@@ -737,6 +783,7 @@ public class ValidationGenerationTests
     [InlineData("List<Box<T>>?", "Box_60_int_62_")]
     [InlineData("Box<T>[]?", "Box_60_int_62_")]
     [InlineData("Box<List<int>>?", "Box_60_System_Collections_Generic_List_60_int_62__62_")]
+    [InlineData("Box<dynamic>?", "Box_60_dynamic_62_")]
     public async Task A_Member_That_Passes_Its_Type_Parameters_On_Unchanged_Or_Names_None_Is_Mapped(
         string next,
         string map)

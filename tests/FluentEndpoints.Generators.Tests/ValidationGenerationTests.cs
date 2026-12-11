@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
 using FluentEndpoints.Generators.Tests.Helpers;
 using Shouldly;
-using static FluentEndpoints.Generators.Tests.Helpers.GeneratorRunner;
 
 namespace FluentEndpoints.Generators.Tests;
 
@@ -33,7 +32,7 @@ public class ValidationGenerationTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[RegistrationHintName].ShouldContain(
+        run.Sources[GeneratorRunner.RegistrationHintName].ShouldContain(
             "AddValidator<global::TestApp.Order, global::TestApp.OrderValidator>(services)");
     }
 
@@ -63,7 +62,8 @@ public class ValidationGenerationTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[ValidationHintName].ShouldContain("errors.Add(key(error.Path), error.Message, error.ErrorCode);");
+        run.Sources[GeneratorRunner.ValidationHintName]
+            .ShouldContain("errors.Add(key(error.Path), error.Message, error.ErrorCode);");
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public class ValidationGenerationTests
 
             sealed class StrictAddressValidator : Validator<Address>;
             """);
-        var registration = run.Sources[RegistrationHintName];
+        var registration = run.Sources[GeneratorRunner.RegistrationHintName];
 
         run.CompilationDiagnostics.ShouldBeEmpty();
         registration.ShouldNotContain("AddValidator<");
@@ -96,18 +96,18 @@ public class ValidationGenerationTests
         var run = await GeneratorRunner.RunWithoutValidationAsync(SupportedShapes.Sources);
         var generated = string.Concat(
             run.Sources
-                .Where(source => source.Key != RegistrationHintName)
+                .Where(source => source.Key != GeneratorRunner.RegistrationHintName)
                 .Select(source => source.Value));
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources.ShouldContainKey(EndpointHintName("TestApp.Endpoints.ValidatedKeys"));
-        run.Sources.ShouldNotContainKey(ValidationHintName);
+        run.Sources.ShouldContainKey(GeneratorRunner.EndpointHintName("TestApp.Endpoints.ValidatedKeys"));
+        run.Sources.ShouldNotContainKey(GeneratorRunner.ValidationHintName);
         generated.ShouldNotContain("EndpointValidation");
         generated.ShouldNotContain("ErrorKeys.");
         generated.ShouldNotContain("ErrorKeyMap.");
         generated.ShouldNotContain("Validate(");
         generated.ShouldNotContain("FluentEndpoints.Validation");
-        run.Sources[RegistrationHintName].ShouldNotContain("Validator");
+        run.Sources[GeneratorRunner.RegistrationHintName].ShouldNotContain("Validator");
     }
 
     [Theory]
@@ -117,11 +117,11 @@ public class ValidationGenerationTests
     [InlineData("public CityValidator(int maxLength) { }\npublic CityValidator() : this(40) { }")]
     public async Task Validator_Dependency_Injection_Can_Construct_Is_Registered(string constructors)
     {
-        var run = await RunCityValidator(constructors);
+        var run = await GeneratorRunner.RunCityValidator(constructors);
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[RegistrationHintName].ShouldContain(
+        run.Sources[GeneratorRunner.RegistrationHintName].ShouldContain(
             "AddValidator<global::TestApp.Address, global::TestApp.CityValidator>(services)");
     }
 
@@ -143,7 +143,7 @@ public class ValidationGenerationTests
                 public CityValidator(int maxLength) => RuleFor(x => x.City).MaxLength(maxLength);
             }
             """);
-        var registration = run.Sources[RegistrationHintName];
+        var registration = run.Sources[GeneratorRunner.RegistrationHintName];
 
         run.CompilationDiagnostics.ShouldBeEmpty();
         registration.ShouldContain(
@@ -201,36 +201,38 @@ public class ValidationGenerationTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        Handler(run, "Posting").ShouldContain(
-            ("var validation = EndpointValidation.Create(options,\n"
-                + "            EndpointValidation.Parameter<string>(\n"
+        GeneratorRunner.Handler(run, "Posting").ShouldContain(
+            ("var validation = Assembly_TestApp.EndpointValidation.Create(options,\n"
+                + "            Assembly_TestApp.EndpointValidation.Parameter<string>(\n"
                 + "                path => ErrorKeyMap.Translate(path, bodyTypeInfo0.Options.PropertyNamingPolicy)));")
                 .ReplaceLineEndings(),
             Case.Sensitive);
-        Handler(run, "Counting").ShouldContain(
-            ("var validation = EndpointValidation.Create(options,\n"
-                + "            EndpointValidation.ValueParameter<int>(\n"
+        GeneratorRunner.Handler(run, "Counting").ShouldContain(
+            ("var validation = Assembly_TestApp.EndpointValidation.Create(options,\n"
+                + "            Assembly_TestApp.EndpointValidation.ValueParameter<int>(\n"
                 + "                path => ErrorKeyMap.Translate(path, bodyTypeInfo0.Options.PropertyNamingPolicy)));")
                 .ReplaceLineEndings(),
             Case.Sensitive);
-        Handler(run, "Maybe").ShouldContain(
-            ("var validation = EndpointValidation.Create(options,\n"
-                + "            EndpointValidation.NullableParameter<int>(\n"
+        GeneratorRunner.Handler(run, "Maybe").ShouldContain(
+            ("var validation = Assembly_TestApp.EndpointValidation.Create(options,\n"
+                + "            Assembly_TestApp.EndpointValidation.NullableParameter<int>(\n"
                 + "                path => ErrorKeyMap.Translate(path, bodyTypeInfo0.Options.PropertyNamingPolicy)));")
                 .ReplaceLineEndings(),
             Case.Sensitive);
-        Handler(run, "Labeling").ShouldContain(
-            ("var validation = EndpointValidation.Create(options,\n"
-                + "                EndpointValidation.Parameter<global::TestApp.Labels>());").ReplaceLineEndings(),
+        GeneratorRunner.Handler(run, "Labeling").ShouldContain(
+            ("var validation = Assembly_TestApp.EndpointValidation.Create(options,\n"
+                + "                Assembly_TestApp.EndpointValidation.Parameter<global::TestApp.Labels>());")
+                .ReplaceLineEndings(),
             Case.Sensitive);
-        Handler(run, "Listing").ShouldContain(
-            ("var validation = EndpointValidation.Create(options,\n"
-                + "                EndpointValidation.ValueParameter<int>(\"id\"),\n"
-                + "                EndpointValidation.Parameter<int[]>(\"ids\"));").ReplaceLineEndings(),
+        GeneratorRunner.Handler(run, "Listing").ShouldContain(
+            ("var validation = Assembly_TestApp.EndpointValidation.Create(options,\n"
+                + "                Assembly_TestApp.EndpointValidation.ValueParameter<int>(\"id\"),\n"
+                + "                Assembly_TestApp.EndpointValidation.Parameter<int[]>(\"ids\"));")
+                .ReplaceLineEndings(),
             Case.Sensitive);
-        Handler(run, "Labeling").ShouldContain(
-            ("var bodyValidation = EndpointValidation.Create(options,\n"
-                + "            EndpointValidation.Parameter<global::TestApp.Labels>(\n"
+        GeneratorRunner.Handler(run, "Labeling").ShouldContain(
+            ("var bodyValidation = Assembly_TestApp.EndpointValidation.Create(options,\n"
+                + "            Assembly_TestApp.EndpointValidation.Parameter<global::TestApp.Labels>(\n"
                 + "                path => ErrorKeyMap.Under(path, \"Names\") is { } rest\n"
                 + "                    ? ErrorKeyMap.Translate(rest, bodyTypeInfo0_0.Options.PropertyNamingPolicy)\n"
                 + "                    : path));").ReplaceLineEndings(),
@@ -270,14 +272,14 @@ public class ValidationGenerationTests
                 public string Handle() => "";
             }
             """);
-        var listing = Handler(run, "Listing");
-        var labeling = Handler(run, "Labeling");
-        var ping = Handler(run, "Ping");
+        var listing = GeneratorRunner.Handler(run, "Listing");
+        var labeling = GeneratorRunner.Handler(run, "Labeling");
+        var ping = GeneratorRunner.Handler(run, "Ping");
 
         run.CompilationDiagnostics.ShouldBeEmpty();
         Regex.Count(listing, @"EndpointValidation\.Create\(").ShouldBe(2);
-        Regex.Count(listing, @"var validation = EndpointValidation\.Create\(").ShouldBe(1);
-        Regex.Count(listing, @"var bodyValidation = EndpointValidation\.Create\(").ShouldBe(1);
+        Regex.Count(listing, @"var validation = Assembly_TestApp\.EndpointValidation\.Create\(").ShouldBe(1);
+        Regex.Count(listing, @"var bodyValidation = Assembly_TestApp\.EndpointValidation\.Create\(").ShouldBe(1);
         Regex.Count(listing, @"!await validation\.ValidateAsync\(httpContext, p0, p1\)").ShouldBe(1);
         Regex.Count(listing, @"!await bodyValidation\.ValidateAsync\(httpContext, p0, p1\)").ShouldBe(1);
         listing
@@ -294,16 +296,16 @@ public class ValidationGenerationTests
         Regex.Count(labeling, @"!await bodyValidation\.ValidateAsync\(httpContext, p0\)").ShouldBe(1);
         labeling
             .Split("var bodyValidation = ")[0]
-            .ShouldContain("EndpointValidation.Parameter<global::TestApp.Labels>())");
+            .ShouldContain("Assembly_TestApp.EndpointValidation.Parameter<global::TestApp.Labels>())");
         labeling
             .Split("var bodyValidation = ")[1]
             .ShouldContain(
-                ("EndpointValidation.Parameter<global::TestApp.Labels>(\n"
+                ("Assembly_TestApp.EndpointValidation.Parameter<global::TestApp.Labels>(\n"
                     + "                path => ErrorKeyMap.Under(path, \"Names\") is { } rest\n"
                     + "                    ? ErrorKeyMap.Translate("
                     + "rest, bodyTypeInfo0_0.Options.PropertyNamingPolicy)\n"
                     + "                    : path)").ReplaceLineEndings());
-        ping.ShouldMatch(@"\sEndpointValidation\.EnsureChoicesUsed\(options\);");
+        ping.ShouldMatch(@"\sAssembly_TestApp\.EndpointValidation\.EnsureChoicesUsed\(options\);");
         ping.ShouldNotContain("EndpointValidation.Create(");
         ping.ShouldNotContain("ValidateAsync(");
     }
@@ -337,7 +339,7 @@ public class ValidationGenerationTests
                 public string Handle(Order order, [AsParameters] Page page) => "";
             }
             """);
-        var keys = run.Sources[ValidationHintName].ReplaceLineEndings();
+        var keys = run.Sources[GeneratorRunner.ValidationHintName].ReplaceLineEndings();
 
         run.CompilationDiagnostics.ShouldBeEmpty();
         keys.ShouldContain(
@@ -353,13 +355,13 @@ public class ValidationGenerationTests
             """.ReplaceLineEndings());
         keys.ShouldNotContain("TestApp_Line");
         keys.ShouldNotContain("TestApp_Page");
-        Handler(run, "PlaceOrder").ShouldContain(
-            ("EndpointValidation.Parameter<global::TestApp.Order>(\n"
+        GeneratorRunner.Handler(run, "PlaceOrder").ShouldContain(
+            ("Assembly_TestApp.EndpointValidation.Parameter<global::TestApp.Order>(\n"
                 + "                path => ErrorKeyMap.Translate("
-                + "path, bodyTypeInfo0.Options.PropertyNamingPolicy, ErrorKeys.Json_TestApp_Order)),")
+                + "path, bodyTypeInfo0.Options.PropertyNamingPolicy, Assembly_TestApp.ErrorKeys.Json_TestApp_Order)),")
                 .ReplaceLineEndings());
-        Handler(run, "PlaceOrder").ShouldContain(
-            "EndpointValidation.Parameter<global::TestApp.Page>("
+        GeneratorRunner.Handler(run, "PlaceOrder").ShouldContain(
+            "Assembly_TestApp.EndpointValidation.Parameter<global::TestApp.Page>("
             + "static path => ErrorKeyMap.Rename(path, [new(\"Size\", \"size\")]))");
     }
 
@@ -386,9 +388,9 @@ public class ValidationGenerationTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[ValidationHintName].ShouldNotContain("ErrorKeys");
-        Handler(run, "PlaceOrder").ShouldContain(
-            ("EndpointValidation.Parameter<global::TestApp.Order>(\n"
+        run.Sources[GeneratorRunner.ValidationHintName].ShouldNotContain("ErrorKeys");
+        GeneratorRunner.Handler(run, "PlaceOrder").ShouldContain(
+            ("Assembly_TestApp.EndpointValidation.Parameter<global::TestApp.Order>(\n"
                 + "                path => ErrorKeyMap.Translate(path, bodyTypeInfo0.Options.PropertyNamingPolicy)));")
                 .ReplaceLineEndings(),
             Case.Sensitive);
@@ -449,33 +451,33 @@ public class ValidationGenerationTests
                 public string Handle([AsParameters] Label label) => "";
             }
             """);
-        var keys = run.Sources[ValidationHintName];
+        var keys = run.Sources[GeneratorRunner.ValidationHintName];
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        Handler(run, "Groups").ShouldContain(
-            ("var validation = EndpointValidation.Create(options,\n"
-                + "            EndpointValidation.Parameter<global::TestApp.Plain>(),\n"
-                + "            EndpointValidation.Parameter<global::TestApp.Renamed>("
+        GeneratorRunner.Handler(run, "Groups").ShouldContain(
+            ("var validation = Assembly_TestApp.EndpointValidation.Create(options,\n"
+                + "            Assembly_TestApp.EndpointValidation.Parameter<global::TestApp.Plain>(),\n"
+                + "            Assembly_TestApp.EndpointValidation.Parameter<global::TestApp.Renamed>("
                 + "static path => ErrorKeyMap.Rename(path, [new(\"Size\", \"size\"), new(\"Tag\", \"X-Tag\")])));")
                 .ReplaceLineEndings(),
             Case.Sensitive);
-        Handler(run, "Updating").ShouldContain(
-            ("EndpointValidation.Parameter<global::TestApp.Update>(\n"
+        GeneratorRunner.Handler(run, "Updating").ShouldContain(
+            ("Assembly_TestApp.EndpointValidation.Parameter<global::TestApp.Update>(\n"
                 + "                path => ErrorKeyMap.Under(path, \"Item\") is { } rest\n"
                 + "                    ? ErrorKeyMap.Translate("
-                + "rest, bodyTypeInfo0_1.Options.PropertyNamingPolicy, ErrorKeys.Json_TestApp_Item)\n"
+                + "rest, bodyTypeInfo0_1.Options.PropertyNamingPolicy, Assembly_TestApp.ErrorKeys.Json_TestApp_Item)\n"
                 + "                    : path));").ReplaceLineEndings(),
             Case.Sensitive);
-        Handler(run, "Amending").ShouldContain(
-            ("EndpointValidation.Parameter<global::TestApp.Amend>(\n"
+        GeneratorRunner.Handler(run, "Amending").ShouldContain(
+            ("Assembly_TestApp.EndpointValidation.Parameter<global::TestApp.Amend>(\n"
                 + "                path => ErrorKeyMap.Under(path, \"Item\") is { } rest\n"
                 + "                    ? ErrorKeyMap.Translate("
-                + "rest, bodyTypeInfo0_1.Options.PropertyNamingPolicy, ErrorKeys.Json_TestApp_Item)\n"
+                + "rest, bodyTypeInfo0_1.Options.PropertyNamingPolicy, Assembly_TestApp.ErrorKeys.Json_TestApp_Item)\n"
                 + "                    : ErrorKeyMap.Rename(path, [new(\"Id\", \"id\")])));").ReplaceLineEndings(),
             Case.Sensitive);
-        Handler(run, "Labeling").ShouldContain(
-            ("EndpointValidation.Parameter<global::TestApp.Label>(\n"
+        GeneratorRunner.Handler(run, "Labeling").ShouldContain(
+            ("Assembly_TestApp.EndpointValidation.Parameter<global::TestApp.Label>(\n"
                 + "                path => ErrorKeyMap.Under(path, \"Names\") is { } rest\n"
                 + "                    ? ErrorKeyMap.Translate(rest, bodyTypeInfo0_1.Options.PropertyNamingPolicy)\n"
                 + "                    : ErrorKeyMap.Rename(path, [new(\"Id\", \"id\")])));").ReplaceLineEndings(),
@@ -525,7 +527,7 @@ public class ValidationGenerationTests
                 public string Handle(Shape shape) => "";
             }
             """);
-        var keys = run.Sources[ValidationHintName].ReplaceLineEndings();
+        var keys = run.Sources[GeneratorRunner.ValidationHintName].ReplaceLineEndings();
 
         run.CompilationDiagnostics.ShouldBeEmpty();
         keys.ShouldContain(
@@ -580,7 +582,7 @@ public class ValidationGenerationTests
                 public string Handle(Voucher voucher) => "";
             }
             """);
-        var keys = run.Sources[ValidationHintName].ReplaceLineEndings();
+        var keys = run.Sources[GeneratorRunner.ValidationHintName].ReplaceLineEndings();
 
         run.CompilationDiagnostics.ShouldBeEmpty();
         keys.ShouldContain(
@@ -676,7 +678,7 @@ public class ValidationGenerationTests
                 public string Handle(Node<int> node) => "";
             }
             """);
-        var keys = run.Sources[ValidationHintName].ReplaceLineEndings();
+        var keys = run.Sources[GeneratorRunner.ValidationHintName].ReplaceLineEndings();
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
@@ -717,7 +719,7 @@ public class ValidationGenerationTests
                 public string Handle(Node<int> node) => "";
             }
             """);
-        var keys = run.Sources[ValidationHintName].ReplaceLineEndings();
+        var keys = run.Sources[GeneratorRunner.ValidationHintName].ReplaceLineEndings();
 
         keys.ShouldContain(
             """
@@ -771,7 +773,8 @@ public class ValidationGenerationTests
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[ValidationHintName].ShouldContain($"new(\"Next\", static () => Json_TestApp_{map}),");
+        run.Sources[GeneratorRunner.ValidationHintName]
+            .ShouldContain($"new(\"Next\", static () => Json_TestApp_{map}),");
     }
 
     [Theory]
@@ -807,7 +810,7 @@ public class ValidationGenerationTests
                 public string Handle(Node<int> node) => "";
             }
             """);
-        var keys = run.Sources[ValidationHintName].ReplaceLineEndings();
+        var keys = run.Sources[GeneratorRunner.ValidationHintName].ReplaceLineEndings();
 
         keys.ShouldContain(
             """
@@ -854,7 +857,7 @@ public class ValidationGenerationTests
                 public string Handle(A<int> a) => "";
             }
             """);
-        var keys = run.Sources[ValidationHintName].ReplaceLineEndings();
+        var keys = run.Sources[GeneratorRunner.ValidationHintName].ReplaceLineEndings();
 
         keys.ShouldContain(
             """
@@ -908,7 +911,7 @@ public class ValidationGenerationTests
                 }
                 """),
         ]);
-        var keys = run.Sources[ValidationHintName].ReplaceLineEndings();
+        var keys = run.Sources[GeneratorRunner.ValidationHintName].ReplaceLineEndings();
 
         run.CompilationDiagnostics.ShouldBeEmpty();
         keys.ShouldContain(
@@ -969,7 +972,7 @@ public class ValidationGenerationTests
                 }
                 """),
         ]);
-        var keys = run.Sources[ValidationHintName].ReplaceLineEndings();
+        var keys = run.Sources[GeneratorRunner.ValidationHintName].ReplaceLineEndings();
 
         run.CompilationDiagnostics.ShouldBeEmpty();
         keys.ShouldContain(
@@ -1011,7 +1014,7 @@ public class ValidationGenerationTests
                 public string Handle(Link<int> link) => "";
             }
             """);
-        var keys = run.Sources[ValidationHintName].ReplaceLineEndings();
+        var keys = run.Sources[GeneratorRunner.ValidationHintName].ReplaceLineEndings();
 
         run.CompilationDiagnostics.ShouldBeEmpty();
         keys.ShouldContain(
@@ -1056,7 +1059,7 @@ public class ValidationGenerationTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[ValidationHintName].ShouldNotContain("ErrorKeys");
+        run.Sources[GeneratorRunner.ValidationHintName].ShouldNotContain("ErrorKeys");
     }
 
     [Theory]
@@ -1087,7 +1090,7 @@ public class ValidationGenerationTests
                 public string Handle(Deep<Bag<int>> deep) => "";
             }
             """);
-        var keys = run.Sources[ValidationHintName].ReplaceLineEndings();
+        var keys = run.Sources[GeneratorRunner.ValidationHintName].ReplaceLineEndings();
 
         run.CompilationDiagnostics.ShouldBeEmpty();
         keys.ShouldContain(
@@ -1140,7 +1143,7 @@ public class ValidationGenerationTests
                 public string Handle(Sheet sheet) => "";
             }
             """);
-        var keys = run.Sources[ValidationHintName];
+        var keys = run.Sources[GeneratorRunner.ValidationHintName];
 
         run.CompilationDiagnostics.ShouldBeEmpty();
         keys.ShouldContain("new(\"Paged\", static () => Json_TestApp_Box_60_TestApp_Line_62_),");
@@ -1176,7 +1179,7 @@ public class ValidationGenerationTests
                 public string Handle(Outer<int>.Inner inner) => "";
             }
             """);
-        var keys = run.Sources[ValidationHintName].ReplaceLineEndings();
+        var keys = run.Sources[GeneratorRunner.ValidationHintName].ReplaceLineEndings();
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
@@ -1216,7 +1219,7 @@ public class ValidationGenerationTests
                 public string Handle(Response<Problem> response) => "";
             }
             """);
-        var keys = run.Sources[ValidationHintName].ReplaceLineEndings();
+        var keys = run.Sources[GeneratorRunner.ValidationHintName].ReplaceLineEndings();
 
         run.CompilationDiagnostics.ShouldBeEmpty();
         keys.ShouldContain("new(\"Errors\", static () => ");
@@ -1257,7 +1260,7 @@ public class ValidationGenerationTests
                 public string Handle(Envelope<Customer> envelope) => "";
             }
             """);
-        var keys = run.Sources[ValidationHintName].ReplaceLineEndings();
+        var keys = run.Sources[GeneratorRunner.ValidationHintName].ReplaceLineEndings();
 
         run.CompilationDiagnostics.ShouldBeEmpty();
         keys.ShouldContain("new(\"Value\", static () => ");
@@ -1286,6 +1289,7 @@ public class ValidationGenerationTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        Handler(run, "SaveZone").ShouldContain("EndpointValidation.NullableParameter<global::TestApp.Zone>(");
+        GeneratorRunner.Handler(run, "SaveZone")
+            .ShouldContain("Assembly_TestApp.EndpointValidation.NullableParameter<global::TestApp.Zone>(");
     }
 }

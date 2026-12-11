@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
-using static System.FormattableString;
 
 string[] measureArguments = [.. args.SkipWhile(arg => arg != "--").Skip(1)];
 string? mode = null;
@@ -87,7 +86,7 @@ try
 
     for (var round = 0; round < rounds; round++)
     {
-        await Console.Error.WriteLineAsync(Invariant($"Round {round + 1} of {rounds}"));
+        await Console.Error.WriteLineAsync(FormattableString.Invariant($"Round {round + 1} of {rounds}"));
 
         foreach (var side in round % 2 == 0 ? new[] { a, b } : [b, a])
         {
@@ -100,7 +99,8 @@ try
     }
 
     Console.WriteLine(
-        Invariant($"A: {a.Description}. B: {b.Description}. Rounds: {rounds}, interval [d({k}), d({rounds - k + 1})]. ")
+        FormattableString.Invariant(
+            $"A: {a.Description}. B: {b.Description}. Rounds: {rounds}, interval [d({k}), d({rounds - k + 1})]. ")
         + $"Measure arguments: {(measureArguments.Length == 0 ? "none" : string.Join(' ', measureArguments))}.");
     Console.WriteLine();
     Console.WriteLine(
@@ -120,16 +120,16 @@ try
         string[] cells =
         [
             scenario,
-            Invariant($"{time.A:N1}"),
-            Invariant($"{time.B:N1}"),
-            Invariant($"{time.Delta:+#,0.0;-#,0.0;0.0} [{time.Low:N1}, {time.High:N1}]"),
-            Invariant($"{time.Delta / time.A:+0.0%;-0.0%;0.0%}"),
+            FormattableString.Invariant($"{time.A:N1}"),
+            FormattableString.Invariant($"{time.B:N1}"),
+            FormattableString.Invariant($"{time.Delta:+#,0.0;-#,0.0;0.0} [{time.Low:N1}, {time.High:N1}]"),
+            FormattableString.Invariant($"{time.Delta / time.A:+0.0%;-0.0%;0.0%}"),
             Verdict(time, "faster", "slower"),
-            Invariant($"{bytes.A:N1}"),
-            Invariant($"{bytes.B:N1}"),
+            FormattableString.Invariant($"{bytes.A:N1}"),
+            FormattableString.Invariant($"{bytes.B:N1}"),
             Verdict(bytes, "fewer", "more"),
-            Invariant($"{il.A:N0}"),
-            Invariant($"{il.B:N0}"),
+            FormattableString.Invariant($"{il.A:N0}"),
+            FormattableString.Invariant($"{il.B:N0}"),
             Verdict(il, "fewer", "more"),
         ];
 
@@ -152,7 +152,8 @@ try
             if (jitted > 0 && !scenario.StartsWith("Startup.", StringComparison.Ordinal))
             {
                 warnings.Add(
-                    Invariant($"{scenario} jitted in {jitted} of {rows.Count} {side.Name} runs (warm-up incomplete)"));
+                    FormattableString.Invariant(
+                        $"{scenario} jitted in {jitted} of {rows.Count} {side.Name} runs (warm-up incomplete)"));
             }
         }
     }

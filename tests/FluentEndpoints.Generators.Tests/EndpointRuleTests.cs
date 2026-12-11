@@ -1,6 +1,5 @@
 using FluentEndpoints.Generators.Tests.Helpers;
 using Shouldly;
-using static FluentEndpoints.Generators.Tests.Helpers.GeneratorRunner;
 
 namespace FluentEndpoints.Generators.Tests;
 
@@ -33,10 +32,10 @@ public class EndpointRuleTests
             }
             """);
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources.ShouldContainKey(EndpointHintName("TestApp.Endpoints.Ping"));
-        run.Sources[RegistrationHintName].ShouldContain(
+        run.Sources.ShouldContainKey(GeneratorRunner.EndpointHintName("TestApp.Endpoints.Ping"));
+        run.Sources[GeneratorRunner.RegistrationHintName].ShouldContain(
             "ServiceCollectionDescriptorExtensions.TryAddTransient<global::TestApp.Endpoints.Ping>(services);");
     }
 
@@ -55,9 +54,9 @@ public class EndpointRuleTests
             }
             """);
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources.ShouldContainKey(EndpointHintName("TestApp.Endpoints.Ping"));
+        run.Sources.ShouldContainKey(GeneratorRunner.EndpointHintName("TestApp.Endpoints.Ping"));
     }
 
     [Fact]
@@ -71,10 +70,11 @@ public class EndpointRuleTests
             }
             """);
 
-        Reported(run).ShouldBe([("FE0001", "IEndpoint", Missing("Ping"))]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0001", "IEndpoint", Missing("Ping"))]);
         run.CompilationDiagnostics.ShouldBeEmpty();
-        IsSkipped(run, "TestApp.Endpoints.Ping").ShouldBeTrue();
-        run.Sources[RegistrationHintName].ShouldContain("TryAddTransient<global::TestApp.Endpoints.Ping>(services);");
+        GeneratorRunner.IsSkipped(run, "TestApp.Endpoints.Ping").ShouldBeTrue();
+        run.Sources[GeneratorRunner.RegistrationHintName]
+            .ShouldContain("TryAddTransient<global::TestApp.Endpoints.Ping>(services);");
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public class EndpointRuleTests
             }
             """);
 
-        Reported(run).ShouldBe([("FE0001", "Indirect", Missing("Indirect"))]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0001", "Indirect", Missing("Indirect"))]);
     }
 
     [Fact]
@@ -108,10 +108,10 @@ public class EndpointRuleTests
             sealed class Inherited : Base;
             """);
 
-        Reported(run).ShouldBe([("FE0001", "Inherited", Missing("Inherited"))]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0001", "Inherited", Missing("Inherited"))]);
         run.CompilationDiagnostics.ShouldBeEmpty();
-        IsSkipped(run, "TestApp.Endpoints.Inherited").ShouldBeTrue();
-        run.Sources[RegistrationHintName].ShouldContain(
+        GeneratorRunner.IsSkipped(run, "TestApp.Endpoints.Inherited").ShouldBeTrue();
+        run.Sources[GeneratorRunner.RegistrationHintName].ShouldContain(
             "TryAddTransient<global::TestApp.Endpoints.Inherited>(services);");
     }
 
@@ -137,7 +137,7 @@ public class EndpointRuleTests
             }
             """);
 
-        Reported(run).ShouldBe([("FE0001", "Ping", Missing("Ping"))]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0001", "Ping", Missing("Ping"))]);
         var location = run.AnalyzerDiagnostics.Single().Location;
         location.SourceSpan.Start.ShouldBe(
             location.SourceTree!.ToString().IndexOf("Ping : IMyEndpoint;", StringComparison.Ordinal));
@@ -161,7 +161,7 @@ public class EndpointRuleTests
             }
             """);
 
-        Reported(run).ShouldBe([("FE0001", "IEndpoint", Missing("Ping"))]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0001", "IEndpoint", Missing("Ping"))]);
     }
 
     [Theory]
@@ -178,9 +178,11 @@ public class EndpointRuleTests
     {
         var run = await Run(declaration);
 
-        Reported(run).ShouldBe([("FE0013", "Ping", $"Endpoint 'Ping' cannot be generated: {reason}")]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0013", "Ping", $"Endpoint 'Ping' cannot be generated: {reason}")]);
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources.Keys.ShouldBe([RegistrationHintName, MappingHintName, ValidationHintName], ignoreOrder: true);
+        run.Sources.Keys.ShouldBe(
+            [GeneratorRunner.RegistrationHintName, GeneratorRunner.MappingHintName, GeneratorRunner.ValidationHintName],
+            ignoreOrder: true);
     }
 
     [Fact]
@@ -194,7 +196,7 @@ public class EndpointRuleTests
             }
             """);
 
-        Reported(run).ShouldBe([("FE0013", "Ping", $"Endpoint 'Ping' cannot be generated: {Generic}")]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0013", "Ping", $"Endpoint 'Ping' cannot be generated: {Generic}")]);
     }
 
     [Fact]
@@ -210,9 +212,9 @@ public class EndpointRuleTests
             }
             """);
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[EndpointHintName("TestApp.Endpoints.Explicit")].ShouldContain(
+        run.Sources[GeneratorRunner.EndpointHintName("TestApp.Endpoints.Explicit")].ShouldContain(
             "EndpointBuilder.Map<Endpoint>(routes, \"Explicit\", HandleMethod, PopulateMetadata, "
             + "CreateRequestDelegate);");
     }
@@ -235,9 +237,9 @@ public class EndpointRuleTests
             }
             """);
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[EndpointHintName("TestApp.Endpoints.BaseOverload")]
+        run.Sources[GeneratorRunner.EndpointHintName("TestApp.Endpoints.BaseOverload")]
             .ShouldContain("GetMethod(nameof(Endpoint.Handle), EndpointBuilder.HandleFlags)");
     }
 
@@ -256,7 +258,7 @@ public class EndpointRuleTests
             }
             """);
 
-        Reported(run).ShouldBe(
+        GeneratorRunner.Reported(run).ShouldBe(
         [
             (
                 "FE0014",
@@ -265,7 +267,7 @@ public class EndpointRuleTests
                 + "and its exceptions reach ASP.NET Core"),
         ]);
         run.CompilationDiagnostics.ShouldBeEmpty();
-        IsSkipped(run, "TestApp.Endpoints.AsyncVoid").ShouldBeTrue();
+        GeneratorRunner.IsSkipped(run, "TestApp.Endpoints.AsyncVoid").ShouldBeTrue();
     }
 
     [Fact]
@@ -283,13 +285,13 @@ public class EndpointRuleTests
             }
             """);
 
-        Reported(run).ShouldBe(
+        GeneratorRunner.Reported(run).ShouldBe(
         [
             ("FE0003", "Handle", "Endpoint 'Ping' declares 2 'Handle' methods; exactly one is required"),
             ("FE0003", "Handle", "Endpoint 'Ping' declares 2 'Handle' methods; exactly one is required"),
         ]);
         run.CompilationDiagnostics.ShouldBeEmpty();
-        IsSkipped(run, "TestApp.Endpoints.Ping").ShouldBeTrue();
+        GeneratorRunner.IsSkipped(run, "TestApp.Endpoints.Ping").ShouldBeTrue();
     }
 
     [Fact]
@@ -305,10 +307,10 @@ public class EndpointRuleTests
             }
             """);
 
-        Reported(run).ShouldBe(
+        GeneratorRunner.Reported(run).ShouldBe(
             [("FE0002", "Handle", "'Handle' on endpoint 'Ping' must be a public, non-static, non-generic method")]);
         run.CompilationDiagnostics.ShouldBeEmpty();
-        IsSkipped(run, "TestApp.Endpoints.Ping").ShouldBeTrue();
+        GeneratorRunner.IsSkipped(run, "TestApp.Endpoints.Ping").ShouldBeTrue();
     }
 
     [Fact]
@@ -333,12 +335,12 @@ public class EndpointRuleTests
             }
             """);
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics
             .Select(diagnostic => (diagnostic.Id, diagnostic.Location.SourceTree!.FilePath))
             .ShouldBe([("CS0246", ""), ("CS0246", "")]);
-        IsSkipped(run, "TestApp.Endpoints.UnknownBody").ShouldBeTrue();
-        IsSkipped(run, "TestApp.Endpoints.MissingResult").ShouldBeTrue();
+        GeneratorRunner.IsSkipped(run, "TestApp.Endpoints.UnknownBody").ShouldBeTrue();
+        GeneratorRunner.IsSkipped(run, "TestApp.Endpoints.MissingResult").ShouldBeTrue();
     }
 
     private static Task<GeneratorRun> Run(string declarations)

@@ -719,7 +719,6 @@ public class CodeFixTests
         var fixedSource = await CodeFixRunner.FixAsync(
             new ChooseValidatorCodeFixProvider(),
             """
-            using static FluentEndpoints.EndpointBuilderExtensions;
             using FluentEndpoints.Validation;
 
             namespace TestApp.Endpoints;
@@ -732,7 +731,8 @@ public class CodeFixTests
 
             sealed class Put : FluentEndpoints.IEndpoint
             {
-                public static void Map(FluentEndpoints.IEndpointBuilder builder) => builder.MapPut("/addresses/{id}");
+                public static void Map(FluentEndpoints.IEndpointBuilder builder)
+                    => builder.Map(System.Net.Http.HttpMethod.Put, "/addresses/{id}");
 
                 public string Handle(Address address) => address.City;
             }
@@ -740,7 +740,8 @@ public class CodeFixTests
             "Validate with 'AddressValidator'");
 
         fixedSource.ShouldContain("using FluentEndpoints;");
-        fixedSource.ShouldContain("builder.MapPut(\"/addresses/{id}\").AddValidation<AddressValidator>();");
+        fixedSource.ShouldContain(
+            "builder.Map(System.Net.Http.HttpMethod.Put, \"/addresses/{id}\").AddValidation<AddressValidator>();");
     }
 
     [Fact]

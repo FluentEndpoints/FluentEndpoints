@@ -11,16 +11,16 @@ internal static class ValidationEmitter
 {
     public const string HintName = "EndpointValidation.g.cs";
 
-    public static void WriteValidation(IndentedTextWriter writer, EndpointModel endpoint, string name)
+    public static void WriteValidation(IndentedTextWriter writer, EndpointModel endpoint, string container, string name)
     {
-        writer.Write($"var {name} = EndpointValidation.Create(options");
+        writer.Write($"var {name} = {container}.EndpointValidation.Create(options");
         writer.Indent++;
 
         foreach (var parameter in Validated(endpoint))
         {
             writer.WriteLine(",");
             writer.Write(
-                "EndpointValidation."
+                $"{container}.EndpointValidation."
                 + parameter switch
                 {
                     { IsNullableValueType: true } => "NullableParameter",
@@ -32,12 +32,12 @@ internal static class ValidationEmitter
             switch (parameter.Source)
             {
                 case BindingSource.AsParameters:
-                    WriteGroupKey(writer, parameter);
+                    WriteGroupKey(writer, parameter, container);
                     break;
                 case BindingSource.Body:
                     writer.WriteLine();
                     writer.Indent++;
-                    writer.Write($"path => {Translate("path", parameter)}");
+                    writer.Write($"path => {Translate("path", parameter, container)}");
                     writer.Indent--;
                     break;
                 default:
@@ -461,7 +461,7 @@ internal static class ValidationEmitter
         return text.ToString();
     }
 
-    private static void WriteGroupKey(IndentedTextWriter writer, ParameterModel group)
+    private static void WriteGroupKey(IndentedTextWriter writer, ParameterModel group, string container)
     {
         var body = group.Members.FirstOrDefault(member => member.Source == BindingSource.Body);
         var renames = group.Members
@@ -486,14 +486,14 @@ internal static class ValidationEmitter
         writer.WriteLine(
             $"path => ErrorKeyMap.Under(path, {SymbolDisplay.FormatLiteral(body.Name, true)}) is {{ }} rest");
         writer.Indent++;
-        writer.WriteLine($"? {Translate("rest", body)}");
+        writer.WriteLine($"? {Translate("rest", body, container)}");
         writer.Write($": {renamed}");
         writer.Indent -= 2;
     }
 
-    private static string Translate(string path, ParameterModel body)
+    private static string Translate(string path, ParameterModel body, string container)
         => $"ErrorKeyMap.Translate({path}, bodyTypeInfo{body.Id}.Options.PropertyNamingPolicy"
-            + (body.KeyMap is { } map ? $", ErrorKeys.{GeneratedNames.KeyMapField(map)})" : ")");
+            + (body.KeyMap is { } map ? $", {container}.ErrorKeys.{GeneratedNames.KeyMapField(map)})" : ")");
 
     private static List<ParameterModel> Validated(EndpointModel endpoint)
         => [.. endpoint.Parameters.Where(parameter => parameter.IsValidated)];

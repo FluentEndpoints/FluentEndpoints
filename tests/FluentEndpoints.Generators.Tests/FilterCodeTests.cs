@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
 using FluentEndpoints.Generators.Tests.Helpers;
 using Shouldly;
-using static FluentEndpoints.Generators.Tests.Helpers.GeneratorRunner;
 
 namespace FluentEndpoints.Generators.Tests;
 
@@ -46,16 +45,18 @@ public class FilterCodeTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        Handler(run, "NoArguments").ShouldContain("EndpointFilterInvocationContext.Create(httpContext)");
-        Handler(run, "OneArgument").ShouldContain("EndpointFilterInvocationContext.Create(httpContext, p0)");
-        Handler(run, "OneArgument").ShouldContain("context.GetArgument<int>(0)");
-        Handler(run, "EightArguments").ShouldContain(
+        GeneratorRunner.Handler(run, "NoArguments")
+            .ShouldContain("EndpointFilterInvocationContext.Create(httpContext)");
+        GeneratorRunner.Handler(run, "OneArgument")
+            .ShouldContain("EndpointFilterInvocationContext.Create(httpContext, p0)");
+        GeneratorRunner.Handler(run, "OneArgument").ShouldContain("context.GetArgument<int>(0)");
+        GeneratorRunner.Handler(run, "EightArguments").ShouldContain(
             "EndpointFilterInvocationContext.Create(httpContext, p0, p1, p2, p3, p4, p5, p6, p7)");
-        Handler(run, "EightArguments").ShouldContain("context.GetArgument<int>(7)");
-        Handler(run, "NineArguments").ShouldContain(
+        GeneratorRunner.Handler(run, "EightArguments").ShouldContain("context.GetArgument<int>(7)");
+        GeneratorRunner.Handler(run, "NineArguments").ShouldContain(
             "new DefaultEndpointFilterInvocationContext(httpContext, p0, p1, p2, p3, p4, p5, p6, p7, p8)");
-        Handler(run, "NineArguments").ShouldContain("context.GetArgument<int>(8)");
-        Handler(run, "NineArguments").ShouldNotContain("EndpointFilterInvocationContext.Create");
+        GeneratorRunner.Handler(run, "NineArguments").ShouldContain("context.GetArgument<int>(8)");
+        GeneratorRunner.Handler(run, "NineArguments").ShouldNotContain("EndpointFilterInvocationContext.Create");
     }
 
     [Fact]
@@ -81,10 +82,10 @@ public class FilterCodeTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        Handler(run, "Ping").ShouldMatch(
+        GeneratorRunner.Handler(run, "Ping").ShouldMatch(
             @"static context =>\s*\{\s*"
             + @"var endpoint = context\.HttpContext\.RequestServices\.GetRequiredService<Endpoint>\(\);");
-        Handler(run, "Ping").ShouldMatch(
+        GeneratorRunner.Handler(run, "Ping").ShouldMatch(
             @"Task Invoke\(\S+ httpContext\)\s*\{\s*"
             + @"if \(pipeline is null\)\s*\{\s*"
             + @"var endpoint = httpContext\.RequestServices\.GetRequiredService<Endpoint>\(\);");
@@ -164,17 +165,17 @@ public class FilterCodeTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        Handler(run, "OneArgument").ShouldContain(
+        GeneratorRunner.Handler(run, "OneArgument").ShouldContain(
             "return ValueTask.FromResult<object?>(endpoint.Handle(context.GetArgument<int>(0)));",
             Case.Sensitive);
-        Handler(run, "TwoArguments").ShouldContain(
+        GeneratorRunner.Handler(run, "TwoArguments").ShouldContain(
             """
                         return ValueTask.FromResult<object?>(endpoint.Handle(
                             context.GetArgument<string>(0),
                             context.GetArgument<int>(1)));
             """.ReplaceLineEndings(),
             Case.Sensitive);
-        Handler(run, "Voided").ShouldContain(
+        GeneratorRunner.Handler(run, "Voided").ShouldContain(
             """
                         endpoint.Handle(
                             context.GetArgument<string>(0),
@@ -182,35 +183,35 @@ public class FilterCodeTests
                         return ValueTask.FromResult<object?>(Results.Empty);
             """.ReplaceLineEndings(),
             Case.Sensitive);
-        Handler(run, "Awaited").ShouldContain(
+        GeneratorRunner.Handler(run, "Awaited").ShouldContain(
             """
                         return await EndpointTask.NotNull(endpoint.Handle(
                             context.GetArgument<string>(0),
                             context.GetArgument<int>(1)));
             """.ReplaceLineEndings(),
             Case.Sensitive);
-        Handler(run, "Boxed").ShouldContain(
+        GeneratorRunner.Handler(run, "Boxed").ShouldContain(
             """
                         return ValueTask.FromResult<object?>((object?)endpoint.Handle(
                             context.GetArgument<string>(0),
                             context.GetArgument<int>(1)));
             """.ReplaceLineEndings(),
             Case.Sensitive);
-        Handler(run, "Guarded").ShouldContain(
+        GeneratorRunner.Handler(run, "Guarded").ShouldContain(
             """
                         return ValueTask.FromResult<object?>(endpoint.Handle(
                             context.GetArgument<string?>(0)!,
                             context.GetArgument<int>(1)));
             """.ReplaceLineEndings(),
             Case.Sensitive);
-        Handler(run, "AwaitedValue").ShouldContain(
+        GeneratorRunner.Handler(run, "AwaitedValue").ShouldContain(
             """
                         return await endpoint.Handle(
                             context.GetArgument<string>(0),
                             context.GetArgument<int>(1));
             """.ReplaceLineEndings(),
             Case.Sensitive);
-        Handler(run, "Grouped").ShouldContain(
+        GeneratorRunner.Handler(run, "Grouped").ShouldContain(
             """
                         return ValueTask.FromResult<object?>(endpoint.Handle(
                             context.GetArgument<global::TestApp.Endpoints.Paging>(0),
@@ -348,7 +349,7 @@ public class FilterCodeTests
 
         foreach (var (endpoint, isAsync, result) in shapes)
         {
-            var handler = Handler(run, endpoint);
+            var handler = GeneratorRunner.Handler(run, endpoint);
 
             handler.ShouldContain(isAsync ? "static async context =>" : "static context =>");
             handler.ShouldNotContain(isAsync ? "static context =>" : "static async context =>");
@@ -380,7 +381,7 @@ public class FilterCodeTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        Handler(run, "Ping").ShouldContain(
+        GeneratorRunner.Handler(run, "Ping").ShouldContain(
             """
                 {
                     var pipeline = EndpointFilters.Build(options, HandleMethod, static context =>
@@ -480,17 +481,19 @@ public class FilterCodeTests
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        Handler(run, "Nullables").ShouldContain("Create(httpContext, p0, p1, p2, p3, p4, p5, p6)");
-        Handler(run, "Nullables").ShouldContain("context.GetArgument<int?>(0),");
-        Handler(run, "Nullables").ShouldContain("context.GetArgument<global::TestApp.Endpoints.Stamp>(4),");
-        Handler(run, "Nullables").ShouldContain("context.GetArgument<global::TestApp.Endpoints.Stamp?>(5),");
-        Handler(run, "Posted").ShouldContain("Create(httpContext, p0, p1, p2, p3)");
-        Handler(run, "Uploaded").ShouldContain("Create(httpContext, p0, p1, p2)");
-        Handler(run, "Oblivious").ShouldContain("Create(httpContext, p0!, p1!, p2!)");
-        Handler(run, "Required").ShouldContain(
+        GeneratorRunner.Handler(run, "Nullables").ShouldContain("Create(httpContext, p0, p1, p2, p3, p4, p5, p6)");
+        GeneratorRunner.Handler(run, "Nullables").ShouldContain("context.GetArgument<int?>(0),");
+        GeneratorRunner.Handler(run, "Nullables")
+            .ShouldContain("context.GetArgument<global::TestApp.Endpoints.Stamp>(4),");
+        GeneratorRunner.Handler(run, "Nullables")
+            .ShouldContain("context.GetArgument<global::TestApp.Endpoints.Stamp?>(5),");
+        GeneratorRunner.Handler(run, "Posted").ShouldContain("Create(httpContext, p0, p1, p2, p3)");
+        GeneratorRunner.Handler(run, "Uploaded").ShouldContain("Create(httpContext, p0, p1, p2)");
+        GeneratorRunner.Handler(run, "Oblivious").ShouldContain("Create(httpContext, p0!, p1!, p2!)");
+        GeneratorRunner.Handler(run, "Required").ShouldContain(
             "int? p0 = binder.RouteOrQuery(\"number\", isRoute0).Parse<int>();");
-        Handler(run, "Required").ShouldContain("var p1 = binder.Required(await binder.BindAsync<");
-        Handler(run, "Required").ShouldContain("Create(httpContext, p0, p1)");
+        GeneratorRunner.Handler(run, "Required").ShouldContain("var p1 = binder.Required(await binder.BindAsync<");
+        GeneratorRunner.Handler(run, "Required").ShouldContain("Create(httpContext, p0, p1)");
     }
 
     [Fact]
@@ -523,8 +526,8 @@ public class FilterCodeTests
                 public string Handle(string context, string pipeline, string result, string objectTypeInfo) => "";
             }
             """);
-        var echo = Handler(run, "Echo");
-        var listing = Handler(run, "Listing");
+        var echo = GeneratorRunner.Handler(run, "Echo");
+        var listing = GeneratorRunner.Handler(run, "Listing");
 
         run.CompilationDiagnostics.ShouldBeEmpty();
         Regex

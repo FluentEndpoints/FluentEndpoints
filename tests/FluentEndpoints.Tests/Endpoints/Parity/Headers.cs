@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
-using static FluentEndpoints.Tests.Endpoints.Parity.Display;
 
 namespace FluentEndpoints.Tests.Endpoints.Parity;
 
@@ -18,5 +17,5 @@ sealed class Headers : IEndpoint
         [FromHeader(Name = "X-E")] Shade[]? he,
         [FromHeader(Name = "X-O")] int?[]? ho)
         => $"{hi?.ToString() ?? "null"} [{string.Join('|', ha)}] {hs.Count}:{hs} {ht ?? "null"} "
-            + $"{Join(hn)} {Join(he)} {Join(ho)}";
+            + $"{Display.Join(hn)} {Display.Join(he)} {Display.Join(ho)}";
 }

@@ -6,7 +6,6 @@ using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Shouldly;
-using static FluentEndpoints.Validation.Analyzers.Tests.Helpers.TestSources;
 
 namespace FluentEndpoints.Validation.Analyzers.Tests;
 
@@ -28,9 +27,9 @@ public class CodeFixTests
         "When(x => x.Name.Length > 0, r => r.RuleFor(x => x.Name).NotEmpty());")]
     public async Task Explicit_Expression_Is_Removed(string statement, string expected)
     {
-        var fixedSource = await FixAsync(Validator(statement));
+        var fixedSource = await FixAsync(TestSources.Validator(statement));
 
-        fixedSource.ShouldBe(Validator(expected));
+        fixedSource.ShouldBe(TestSources.Validator(expected));
     }
 
     [Theory]
@@ -38,21 +37,21 @@ public class CodeFixTests
     [InlineData("""RuleForEach(x => x.Scores, "Scores").NotNull();""", "RuleForEach(x => x.Scores).NotNull();")]
     public async Task Explicit_Expression_Is_Removed_From_A_Nullable_Value_Member(string statement, string expected)
     {
-        var fixedSource = await FixAsync(Validator(statement, "Parcel"));
+        var fixedSource = await FixAsync(TestSources.Validator(statement, "Parcel"));
 
-        fixedSource.ShouldBe(Validator(expected, "Parcel"));
+        fixedSource.ShouldBe(TestSources.Validator(expected, "Parcel"));
     }
 
     [Fact]
     public async Task Multiline_Call_Keeps_Its_Layout()
     {
-        var fixedSource = await FixAsync(Validator("""
+        var fixedSource = await FixAsync(TestSources.Validator("""
             RuleFor(
                 x => x.Name,
                 "Name");
             """));
 
-        fixedSource.ShouldBe(Validator("""
+        fixedSource.ShouldBe(TestSources.Validator("""
             RuleFor(
                 x => x.Name);
             """));
@@ -67,7 +66,7 @@ public class CodeFixTests
     {
         using var workspace = new AdhocWorkspace();
 
-        var (_, actions, _) = await RegisterAsync(workspace, Validator(statement));
+        var (_, actions, _) = await RegisterAsync(workspace, TestSources.Validator(statement));
 
         actions.ShouldBeEmpty();
     }
@@ -84,9 +83,9 @@ public class CodeFixTests
         "RuleFor(x => x.End).InclusiveBetween(x => x.Start, x => x.Max);")]
     public async Task Comparand_Expression_Is_Removed(string statement, string expected)
     {
-        var fixedSource = await FixAsync(Validator(statement, "Booking"));
+        var fixedSource = await FixAsync(TestSources.Validator(statement, "Booking"));
 
-        fixedSource.ShouldBe(Validator(expected, "Booking"));
+        fixedSource.ShouldBe(TestSources.Validator(expected, "Booking"));
     }
 
     [Theory]
@@ -104,16 +103,16 @@ public class CodeFixTests
         """)]
     public async Task Arguments_After_A_Removed_Expression_Keep_Their_Parameter(string statement, string expected)
     {
-        var fixedSource = await FixAsync(Validator(statement, "Booking"), "\"Start\"");
+        var fixedSource = await FixAsync(TestSources.Validator(statement, "Booking"), "\"Start\"");
 
-        fixedSource.ShouldBe(Validator(expected, "Booking"));
+        fixedSource.ShouldBe(TestSources.Validator(expected, "Booking"));
     }
 
     [Fact]
     public async Task Multiline_Between_Keeps_Its_Layout_When_An_Argument_Is_Named()
     {
         var fixedSource = await FixAsync(
-            Validator(
+            TestSources.Validator(
                 """
                 RuleFor(x => x.End).InclusiveBetween(
                     x => x.Start,
@@ -124,7 +123,7 @@ public class CodeFixTests
                 "Booking"),
             "\"Start\"");
 
-        fixedSource.ShouldBe(Validator(
+        fixedSource.ShouldBe(TestSources.Validator(
             """
             RuleFor(x => x.End).InclusiveBetween(
                 x => x.Start,
@@ -138,7 +137,7 @@ public class CodeFixTests
     public async Task Expression_Of_A_Forwarded_Comparand_Gets_No_Fix()
     {
         using var workspace = new AdhocWorkspace();
-        var source = Validator(
+        var source = TestSources.Validator(
             """
             Func<Booking, int> max = x => x.Max;
             RuleFor(x => x.End).InclusiveBetween(x => x.Start, max, "Start", "Max");
@@ -201,7 +200,8 @@ public class CodeFixTests
             .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken))
             .Where(candidate => candidate.Id == "FE1002")
             .ToList();
-        var diagnostic = explicitExpressions.Single(candidate => argument is null || TextOf(candidate) == argument);
+        var diagnostic = explicitExpressions.Single(
+            candidate => argument is null || TestSources.TextOf(candidate) == argument);
         var actions = new List<CodeAction>();
         await new RemoveExpressionArgumentCodeFixProvider().RegisterCodeFixesAsync(new CodeFixContext(
             document,

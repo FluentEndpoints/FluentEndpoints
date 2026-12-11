@@ -1,6 +1,5 @@
 using FluentEndpoints.Generators.Tests.Helpers;
 using Shouldly;
-using static FluentEndpoints.Generators.Tests.Helpers.GeneratorRunner;
 
 namespace FluentEndpoints.Generators.Tests;
 
@@ -109,7 +108,7 @@ public class ParameterRuleTests
             sealed record Query([FromServices] IClock Clock);
             """);
 
-        Reported(run).ShouldBe([("FE0004", "query", Service("query.Clock"))]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0004", "query", Service("query.Clock"))]);
         NotGenerated(run);
     }
 
@@ -118,7 +117,7 @@ public class ParameterRuleTests
     {
         var run = await Run(string.Empty, "Item a, Item b, [FromBody] Item c");
 
-        Reported(run).ShouldBe(
+        GeneratorRunner.Reported(run).ShouldBe(
         [
             ("FE0006", "b", Bodies("a", "b")),
             ("FE0006", "c", Bodies("a", "c")),
@@ -151,7 +150,7 @@ public class ParameterRuleTests
     {
         var run = await Run(string.Empty, "Item item, IFormFile first, IFormFile second");
 
-        Reported(run).ShouldBe(
+        GeneratorRunner.Reported(run).ShouldBe(
         [
             ("FE0006", "first", Bodies("item", "first")),
             ("FE0006", "second", Bodies("item", "second")),
@@ -180,7 +179,7 @@ public class ParameterRuleTests
     {
         var run = await Run(string.Empty, "Item item, IClock clock");
 
-        Reported(run).ShouldBe([("FE0007", "clock", Abstract("clock", "IClock"))]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0007", "clock", Abstract("clock", "IClock"))]);
     }
 
     [Fact]
@@ -208,7 +207,7 @@ public class ParameterRuleTests
             .ShouldBe("count");
         diagnostic.GetMessage().ShouldBe(
             "Parameter 'count' of 'Count.Handle' is not supported: ref, in and out parameters cannot be bound");
-        IsSkipped(run, "TestApp.Endpoints.Count").ShouldBeTrue();
+        GeneratorRunner.IsSkipped(run, "TestApp.Endpoints.Count").ShouldBeTrue();
     }
 
     [Theory]
@@ -222,7 +221,7 @@ public class ParameterRuleTests
     {
         var run = await RunHandle(string.Empty, "public string Handle(out int count) { count = 0; return \"\"; }");
 
-        Reported(run).ShouldBe(
+        GeneratorRunner.Reported(run).ShouldBe(
         [
             ("FE0008", "count", Unsupported("count", "ref, in and out parameters cannot be bound")),
         ]);
@@ -303,7 +302,7 @@ public class ParameterRuleTests
             [FromForm] Stream form
             """);
 
-        Reported(run)
+        GeneratorRunner.Reported(run)
             .Select(reported => (reported.Id, reported.Located))
             .Order()
             .ShouldBe(
@@ -584,7 +583,7 @@ public class ParameterRuleTests
             }
             """);
 
-        Reported(run).ShouldBe([("FE0008", "bound", Unsupported("bound", reason))]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0008", "bound", Unsupported("bound", reason))]);
         NotGenerated(run);
     }
 
@@ -626,7 +625,7 @@ public class ParameterRuleTests
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        Handler(run, "Subject").ShouldContain("RequestBody.ReadAsync");
+        GeneratorRunner.Handler(run, "Subject").ShouldContain("RequestBody.ReadAsync");
     }
 
     [Theory]
@@ -713,7 +712,7 @@ public class ParameterRuleTests
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        Handler(run, "Subject").ShouldContain("RequestBody.ReadAsync");
+        GeneratorRunner.Handler(run, "Subject").ShouldContain("RequestBody.ReadAsync");
     }
 
     [Fact]
@@ -751,8 +750,8 @@ public class ParameterRuleTests
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        Handler(run, "Subject").ShouldContain(read, Case.Sensitive);
-        Handler(run, "Subject").ShouldNotContain("BindAsync<", Case.Sensitive);
+        GeneratorRunner.Handler(run, "Subject").ShouldContain(read, Case.Sensitive);
+        GeneratorRunner.Handler(run, "Subject").ShouldNotContain("BindAsync<", Case.Sensitive);
     }
 
     [Theory]
@@ -766,7 +765,7 @@ public class ParameterRuleTests
         var run = await Run(types, parameter);
 
         NotGenerated(run);
-        run.Sources[EndpointHintName("TestApp.Endpoints.Subject")].ShouldContain(
+        run.Sources[GeneratorRunner.EndpointHintName("TestApp.Endpoints.Subject")].ShouldContain(
             "Endpoint 'TestApp.Endpoints.Subject' was not generated",
             Case.Sensitive);
     }
@@ -868,7 +867,7 @@ public class ParameterRuleTests
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources.ShouldContainKey(EndpointHintName("TestApp.Endpoints.Subject"));
+        run.Sources.ShouldContainKey(GeneratorRunner.EndpointHintName("TestApp.Endpoints.Subject"));
     }
 
     [Fact]
@@ -1103,14 +1102,14 @@ public class ParameterRuleTests
     private static void NotGenerated(GeneratorRun run)
     {
         run.CompilationDiagnostics.ShouldBeEmpty();
-        IsSkipped(run, "TestApp.Endpoints.Subject").ShouldBeTrue();
+        GeneratorRunner.IsSkipped(run, "TestApp.Endpoints.Subject").ShouldBeTrue();
     }
 
     private static async Task AssertReported(string types, string parameters, string id, string located, string message)
     {
         var run = await Run(types, parameters);
 
-        Reported(run).ShouldBe([(id, located, message)]);
+        GeneratorRunner.Reported(run).ShouldBe([(id, located, message)]);
         NotGenerated(run);
     }
 
@@ -1121,7 +1120,7 @@ public class ParameterRuleTests
     {
         var run = await RunHandle(string.Empty, handle);
 
-        Reported(run).ShouldBe(
+        GeneratorRunner.Reported(run).ShouldBe(
             [
                 (
                     "FE0012",

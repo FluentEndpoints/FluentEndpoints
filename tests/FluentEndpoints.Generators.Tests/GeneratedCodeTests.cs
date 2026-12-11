@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
 using FluentEndpoints.Generators.Tests.Helpers;
 using Shouldly;
-using static FluentEndpoints.Generators.Tests.Helpers.GeneratorRunner;
 
 namespace FluentEndpoints.Generators.Tests;
 
@@ -30,7 +29,7 @@ public class GeneratedCodeTests
             }
             """);
 
-        var handler = Handler(run, "Sources");
+        var handler = GeneratorRunner.Handler(run, "Sources");
 
         run.CompilationDiagnostics.ShouldBeEmpty();
         handler.ShouldContain("if (!RequestBinder.IsRoute(options, \"a\"))");
@@ -85,7 +84,7 @@ public class GeneratedCodeTests
             }
             """);
 
-        var handler = Handler(run, "Shapes");
+        var handler = GeneratorRunner.Handler(run, "Shapes");
 
         run.CompilationDiagnostics.ShouldBeEmpty();
         handler.ShouldContain("var p0 = binder.Route(\"id\").Parse<int>();");
@@ -98,7 +97,7 @@ public class GeneratedCodeTests
         handler.ShouldContain(
             "var p7 = binder.Query(\"day\").ParseEnum<global::System.DayOfWeek>((global::System.DayOfWeek)(1));");
 
-        var kinds = Handler(run, "Kinds");
+        var kinds = GeneratorRunner.Handler(run, "Kinds");
 
         kinds.ShouldContain("var p0 = binder.Query(\"kind\").ParseEnum<global::System.DayOfWeek>();");
         kinds.ShouldContain("var p1 = binder.Query(\"other\").ParseNullableEnum<global::System.DayOfWeek>(null);");
@@ -127,7 +126,7 @@ public class GeneratedCodeTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        Handler(run, "Tenants").ShouldContain("var p0 = binder.Header(\"X-Tenant\").Required();");
+        GeneratorRunner.Handler(run, "Tenants").ShouldContain("var p0 = binder.Header(\"X-Tenant\").Required();");
     }
 
     [Fact]
@@ -145,7 +144,7 @@ public class GeneratedCodeTests
             [FromQuery, NotNull] DateOnly? pinned
             """);
 
-        var handler = Handler(run, "Subject");
+        var handler = GeneratorRunner.Handler(run, "Subject");
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
@@ -174,7 +173,7 @@ public class GeneratedCodeTests
             [FromQuery] TimeOnly time = default
             """);
 
-        var handler = Handler(run, "Subject");
+        var handler = GeneratorRunner.Handler(run, "Subject");
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
@@ -217,7 +216,7 @@ public class GeneratedCodeTests
             [FromHeader(Name = "X-Tags")] Tag?[] headerTags
             """);
 
-        var handler = Handler(run, "Subject");
+        var handler = GeneratorRunner.Handler(run, "Subject");
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
@@ -256,7 +255,7 @@ public class GeneratedCodeTests
             [FromHeader(Name = "X-Extra")] StringValues extra = default
             """);
 
-        var handler = Handler(run, "Subject");
+        var handler = GeneratorRunner.Handler(run, "Subject");
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
@@ -303,7 +302,7 @@ public class GeneratedCodeTests
             }
             """);
 
-        var uploaded = Handler(run, "Uploaded");
+        var uploaded = GeneratorRunner.Handler(run, "Uploaded");
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
@@ -313,8 +312,8 @@ public class GeneratedCodeTests
         uploaded.ShouldContain(
             "var p3 = binder.Required(await binder.BindAsync<global::TestApp.Endpoints.Region>(info3), \"region\");");
         uploaded.ShouldContain("var p4 = await binder.BindAsync<global::TestApp.Endpoints.Region>(info4);");
-        Handler(run, "Posted").ShouldContain("var p0 = binder.Body(b0);");
-        Handler(run, "AllowedEmpty").ShouldContain("var p0 = binder.Body(b0, allowEmpty: true);");
+        GeneratorRunner.Handler(run, "Posted").ShouldContain("var p0 = binder.Body(b0);");
+        GeneratorRunner.Handler(run, "AllowedEmpty").ShouldContain("var p0 = binder.Body(b0, allowEmpty: true);");
     }
 
     [Fact]
@@ -368,9 +367,9 @@ public class GeneratedCodeTests
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        Handler(run, "MixedBody").ShouldMatch(
+        GeneratorRunner.Handler(run, "MixedBody").ShouldMatch(
             @"(?s)binder\.BindAsync<.*binder\.BindAsync<.*RequestBody\.ReadAsync.*TryWriteErrorsAsync");
-        Handler(run, "MixedFiles").ShouldMatch(
+        GeneratorRunner.Handler(run, "MixedFiles").ShouldMatch(
             @"(?s)binder\.BindAsync<.*binder\.BindAsync<.*RequestForm\.ReadFilesAsync.*TryWriteErrorsAsync");
     }
 
@@ -419,12 +418,12 @@ public class GeneratedCodeTests
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        Handler(run, "NoInput").ShouldNotContain("binder");
-        Handler(run, "AllFiles").ShouldNotContain("binder");
+        GeneratorRunner.Handler(run, "NoInput").ShouldNotContain("binder");
+        GeneratorRunner.Handler(run, "AllFiles").ShouldNotContain("binder");
 
         foreach (var endpoint in new[] { "OptionalText", "OptionalBinding", "OptionalFile" })
         {
-            var invoke = Handler(run, endpoint).Split("Task Invoke(")[1];
+            var invoke = GeneratorRunner.Handler(run, endpoint).Split("Task Invoke(")[1];
 
             invoke.ShouldContain("var binder = new RequestBinder(httpContext);");
             invoke.ShouldNotContain("TryWriteErrorsAsync");
@@ -526,99 +525,109 @@ public class GeneratedCodeTests
                 "GroupedDynamic",
             ],
             ignoreOrder: true);
-        run.Sources[ValidationHintName].ShouldMatch(
+        run.Sources[GeneratorRunner.ValidationHintName].ShouldMatch(
             @"internal sealed class EndpointValidation\(\s*ParameterValidator\[\] validators,\s*"
             + @"global::FluentEndpoints\.Validation\.ValidationLimits limits\)");
-        run.Sources[ValidationHintName].ShouldMatch(
+        run.Sources[GeneratorRunner.ValidationHintName].ShouldMatch(
             @"await validator\.ValidateAsync\(\s*value,\s*httpContext\.RequestServices,\s*limits,\s*"
             + @"httpContext\.RequestAborted\);");
-        run.Sources[ValidationHintName].ShouldContain("internal static class ErrorKeys");
-        Handler(run, "Untyped").ShouldContain("ValueTask.FromResult<object?>((object?)endpoint.Handle())");
-        Handler(run, "Untyped").ShouldContain("WriteObjectAsync(httpContext, (object?)endpoint.Handle(), ");
-        Handler(run, "UntypedAsync").ShouldContain("return (object?)await EndpointTask.NotNull(endpoint.Handle());");
-        Handler(run, "UntypedAsync").ShouldMatch(
+        run.Sources[GeneratorRunner.ValidationHintName].ShouldContain("internal static class ErrorKeys");
+        GeneratorRunner.Handler(run, "Untyped")
+            .ShouldContain("ValueTask.FromResult<object?>((object?)endpoint.Handle())");
+        GeneratorRunner.Handler(run, "Untyped")
+            .ShouldContain("WriteObjectAsync(httpContext, (object?)endpoint.Handle(), ");
+        GeneratorRunner.Handler(run, "UntypedAsync")
+            .ShouldContain("return (object?)await EndpointTask.NotNull(endpoint.Handle());");
+        GeneratorRunner.Handler(run, "UntypedAsync").ShouldMatch(
             @"var value = await EndpointTask\.NotNull\(endpoint\.Handle\(\)\);\s*"
             + @"await \S+\.WriteObjectAsync\(httpContext, \(object\?\)value, responseTypeInfo\);");
-        Handler(run, "DtoAsync").ShouldMatch(
+        GeneratorRunner.Handler(run, "DtoAsync").ShouldMatch(
             @"var value = await EndpointTask\.NotNull\(endpoint\.Handle\(\)\);\s*"
             + @"await \S+\.WriteJsonAsync\(httpContext, value, responseTypeInfo\);");
-        Handler(run, "DtoValue").ShouldMatch(
+        GeneratorRunner.Handler(run, "DtoValue").ShouldMatch(
             @"var value = await endpoint\.Handle\(\);\s*"
             + @"await \S+\.WriteJsonAsync\(httpContext, value, responseTypeInfo\);");
-        Handler(run, "NothingValue").ShouldMatch(@"await endpoint\.Handle\(\);\s*return;");
-        Regex.Count(Handler(run, "NullTask"), @"EndpointTask\.NotNull\(endpoint\.Handle\(\)\)").ShouldBe(2);
-        Regex.Count(Handler(run, "NullDtoTask"), @"EndpointTask\.NotNull\(endpoint\.Handle\(\)\)").ShouldBe(2);
-        Regex.Count(Handler(run, "NullResultTask"), @"EndpointTask\.NotNull\(endpoint\.Handle\(\)\)").ShouldBe(2);
-        Handler(run, "NullResult").ShouldNotContain("EndpointTask.NotNull");
-        Handler(run, "DynamicBody").ShouldNotContain("dynamic", Case.Sensitive);
-        Handler(run, "GroupedDynamic").ShouldNotContain("dynamic", Case.Sensitive);
-        Handler(run, "Specials").ShouldNotContain("RequestBinder");
-        Handler(run, "Specials").ShouldNotContain("ValidationProblem()");
-        Handler(run, "MixedSpecials").ShouldContain("ValidationProblem()");
-        Handler(run, "CreateItem").ShouldContain("RequestBody.ReadAsync");
-        Handler(run, "CreateItem").ShouldContain("ValidationProblem()");
-        Handler(run, "Specials").ShouldNotContain("RequestBody");
-        Handler(run, "QueryValues").ShouldNotContain("RequestBody");
-        Handler(run, "Upload").ShouldContain("RequestForm.ReadFilesAsync");
-        Handler(run, "Upload").ShouldContain("ValidationProblem()");
-        Handler(run, "UploadMany").ShouldContain("ValidationProblem()");
-        Regex.Count(Handler(run, "UploadAll"), "RequestForm.ReadFilesAsync").ShouldBe(1);
-        Handler(run, "FormAndArray").ShouldNotContain("InvokeBody");
-        Handler(run, "Specials").ShouldNotContain("RequestForm");
-        Handler(run, "QueryValues").ShouldNotContain("RequestForm");
-        Handler(run, "GroupedSearch").ShouldContain("ValidationProblem()");
-        Handler(run, "GroupedSearch").ShouldContain("GetConstructor(");
-        Handler(run, "GroupedSearch").ShouldNotContain("RequestBody");
-        Handler(run, "GroupedSearch").ShouldNotContain("RequestForm");
-        Handler(run, "GroupedFilter").ShouldNotContain("GetConstructor(");
-        Handler(run, "GroupedUpdate").ShouldContain("RequestBody.ReadAsync");
-        Handler(run, "GroupedSpecial")
+        GeneratorRunner.Handler(run, "NothingValue").ShouldMatch(@"await endpoint\.Handle\(\);\s*return;");
+        Regex.Count(GeneratorRunner.Handler(run, "NullTask"), @"EndpointTask\.NotNull\(endpoint\.Handle\(\)\)")
+            .ShouldBe(2);
+        Regex.Count(GeneratorRunner.Handler(run, "NullDtoTask"), @"EndpointTask\.NotNull\(endpoint\.Handle\(\)\)")
+            .ShouldBe(2);
+        Regex.Count(GeneratorRunner.Handler(run, "NullResultTask"), @"EndpointTask\.NotNull\(endpoint\.Handle\(\)\)")
+            .ShouldBe(2);
+        GeneratorRunner.Handler(run, "NullResult").ShouldNotContain("EndpointTask.NotNull");
+        GeneratorRunner.Handler(run, "DynamicBody").ShouldNotContain("dynamic", Case.Sensitive);
+        GeneratorRunner.Handler(run, "GroupedDynamic").ShouldNotContain("dynamic", Case.Sensitive);
+        GeneratorRunner.Handler(run, "Specials").ShouldNotContain("RequestBinder");
+        GeneratorRunner.Handler(run, "Specials").ShouldNotContain("ValidationProblem()");
+        GeneratorRunner.Handler(run, "MixedSpecials").ShouldContain("ValidationProblem()");
+        GeneratorRunner.Handler(run, "CreateItem").ShouldContain("RequestBody.ReadAsync");
+        GeneratorRunner.Handler(run, "CreateItem").ShouldContain("ValidationProblem()");
+        GeneratorRunner.Handler(run, "Specials").ShouldNotContain("RequestBody");
+        GeneratorRunner.Handler(run, "QueryValues").ShouldNotContain("RequestBody");
+        GeneratorRunner.Handler(run, "Upload").ShouldContain("RequestForm.ReadFilesAsync");
+        GeneratorRunner.Handler(run, "Upload").ShouldContain("ValidationProblem()");
+        GeneratorRunner.Handler(run, "UploadMany").ShouldContain("ValidationProblem()");
+        Regex.Count(GeneratorRunner.Handler(run, "UploadAll"), "RequestForm.ReadFilesAsync").ShouldBe(1);
+        GeneratorRunner.Handler(run, "FormAndArray").ShouldNotContain("InvokeBody");
+        GeneratorRunner.Handler(run, "Specials").ShouldNotContain("RequestForm");
+        GeneratorRunner.Handler(run, "QueryValues").ShouldNotContain("RequestForm");
+        GeneratorRunner.Handler(run, "GroupedSearch").ShouldContain("ValidationProblem()");
+        GeneratorRunner.Handler(run, "GroupedSearch").ShouldContain("GetConstructor(");
+        GeneratorRunner.Handler(run, "GroupedSearch").ShouldNotContain("RequestBody");
+        GeneratorRunner.Handler(run, "GroupedSearch").ShouldNotContain("RequestForm");
+        GeneratorRunner.Handler(run, "GroupedFilter").ShouldNotContain("GetConstructor(");
+        GeneratorRunner.Handler(run, "GroupedUpdate").ShouldContain("RequestBody.ReadAsync");
+        GeneratorRunner.Handler(run, "GroupedSpecial")
             .Split("Task Invoke(")[1]
             .ShouldNotContain("RequestBinder");
-        Handler(run, "GroupedSpecial").ShouldNotContain("ValidationProblem()");
-        Handler(run, "GroupedTagsPost").ShouldContain("InvokeBody");
-        Handler(run, "GroupedTagsGet").ShouldContain("InvokeBody");
-        Regex.Count(Handler(run, "GroupedFiles"), "RequestForm.ReadFilesAsync").ShouldBe(1);
-        Handler(run, "GroupedFiles").ShouldContain("ValidationProblem()");
-        Handler(run, "GroupedList")
+        GeneratorRunner.Handler(run, "GroupedSpecial").ShouldNotContain("ValidationProblem()");
+        GeneratorRunner.Handler(run, "GroupedTagsPost").ShouldContain("InvokeBody");
+        GeneratorRunner.Handler(run, "GroupedTagsGet").ShouldContain("InvokeBody");
+        Regex.Count(GeneratorRunner.Handler(run, "GroupedFiles"), "RequestForm.ReadFilesAsync").ShouldBe(1);
+        GeneratorRunner.Handler(run, "GroupedFiles").ShouldContain("ValidationProblem()");
+        GeneratorRunner.Handler(run, "GroupedList")
             .Split("CreateRequestDelegate(")[^1]
             .ShouldNotContain("GetProperty");
-        Handler(run, "BindContext").ShouldContain(
+        GeneratorRunner.Handler(run, "BindContext").ShouldContain(
             "var p0 = binder.Required(await binder.BindAsync<global::TestApp.Endpoints.BoundContext>("
             + "info0), \"bound\");");
-        Handler(run, "BindContext").ShouldContain(
+        GeneratorRunner.Handler(run, "BindContext").ShouldContain(
             "var p1 = await binder.BindAsync<global::TestApp.Endpoints.BoundContext>(info1);");
-        Handler(run, "BindContext")
+        GeneratorRunner.Handler(run, "BindContext")
             .Split("CreateRequestDelegate(")[^1]
             .ShouldContain("var info0 = HandleMethod.GetParameters()[0];");
-        Handler(run, "BindHidden").ShouldContain(
+        GeneratorRunner.Handler(run, "BindHidden").ShouldContain(
             "await binder.BindAsync<global::TestApp.Endpoints.BoundHidden>(info1)");
-        Handler(run, "BindHidden")
+        GeneratorRunner.Handler(run, "BindHidden")
             .Split("CreateRequestDelegate(")[^1]
             .ShouldContain("var info1 = HandleMethod.GetParameters()[1];");
-        Handler(run, "BindInherited").ShouldContain(
+        GeneratorRunner.Handler(run, "BindInherited").ShouldContain(
             "await binder.BindAsync<global::TestApp.Endpoints.BoundDerived>(info0)");
-        Handler(run, "BindInherited").ShouldContain(
+        GeneratorRunner.Handler(run, "BindInherited").ShouldContain(
             "var p1 = binder.Required(await binder.BindAsync<global::TestApp.Endpoints.BoundGeneric<string?>>("
             + "info1), \"generic\");");
-        Handler(run, "BindInherited").ShouldContain(
+        GeneratorRunner.Handler(run, "BindInherited").ShouldContain(
             "var p2 = await binder.BindAsync<global::TestApp.Endpoints.BoundGeneric<string?>>("
             + "info2);");
-        Handler(run, "BindContext").ShouldContain("ValidationProblem()");
-        Handler(run, "BindOptional").ShouldContain("ValidationProblem()");
-        Handler(run, "BindOptional")
+        GeneratorRunner.Handler(run, "BindContext").ShouldContain("ValidationProblem()");
+        GeneratorRunner.Handler(run, "BindOptional").ShouldContain("ValidationProblem()");
+        GeneratorRunner.Handler(run, "BindOptional")
             .Split("Task Invoke(")[1]
             .ShouldNotContain("TryWriteErrorsAsync");
-        Regex.Count(Handler(run, "BindWithArray"), @"BindAsync<global::TestApp\.Endpoints\.BoundContext>").ShouldBe(2);
-        Handler(run, "BindWithArray").ShouldContain("InvokeBody");
-        Handler(run, "BindWithBody").ShouldMatch(@"(?s)BindAsync<.*>\(.*\).*RequestBody\.ReadAsync");
-        Handler(run, "BindWithFile").ShouldMatch(@"(?s)BindAsync<.*>\(.*\).*RequestForm\.ReadFilesAsync");
-        Handler(run, "BindPrivate").ShouldContain("RequestBody.ReadAsync");
-        Handler(run, "BindPrivate").ShouldNotContain("BoundPrivate.BindAsync");
-        Handler(run, "BindGroups")
+        Regex.Count(
+                GeneratorRunner.Handler(run, "BindWithArray"),
+                @"BindAsync<global::TestApp\.Endpoints\.BoundContext>")
+            .ShouldBe(2);
+        GeneratorRunner.Handler(run, "BindWithArray").ShouldContain("InvokeBody");
+        GeneratorRunner.Handler(run, "BindWithBody").ShouldMatch(@"(?s)BindAsync<.*>\(.*\).*RequestBody\.ReadAsync");
+        GeneratorRunner.Handler(run, "BindWithFile")
+            .ShouldMatch(@"(?s)BindAsync<.*>\(.*\).*RequestForm\.ReadFilesAsync");
+        GeneratorRunner.Handler(run, "BindPrivate").ShouldContain("RequestBody.ReadAsync");
+        GeneratorRunner.Handler(run, "BindPrivate").ShouldNotContain("BoundPrivate.BindAsync");
+        GeneratorRunner.Handler(run, "BindGroups")
             .Split("CreateRequestDelegate(")[^1]
             .ShouldContain("new PropertyParameterInfo(");
-        Handler(run, "BindNames").ShouldContain("BindAsync<global::TestApp.Endpoints.BoundContext>");
+        GeneratorRunner.Handler(run, "BindNames").ShouldContain("BindAsync<global::TestApp.Endpoints.BoundContext>");
     }
 
     [Fact]
@@ -657,7 +666,7 @@ public class GeneratedCodeTests
 
         foreach (var endpoint in new[] { "DerivedStream", "DerivedContext", "NullableToken" })
         {
-            Handler(run, endpoint).ShouldNotMatch(@"var p\d+ = httpContext(\.\w+)*;");
+            GeneratorRunner.Handler(run, endpoint).ShouldNotMatch(@"var p\d+ = httpContext(\.\w+)*;");
         }
     }
 
@@ -707,8 +716,8 @@ public class GeneratedCodeTests
 
         foreach (var endpoint in new[] { "NestedContext", "GenericNestedContext" })
         {
-            Handler(run, endpoint).ShouldNotMatch(@"var p\d+ = httpContext(\.\w+)*;");
-            Handler(run, endpoint).ShouldContain("RequestBody.ReadAsync");
+            GeneratorRunner.Handler(run, endpoint).ShouldNotMatch(@"var p\d+ = httpContext(\.\w+)*;");
+            GeneratorRunner.Handler(run, endpoint).ShouldContain("RequestBody.ReadAsync");
         }
     }
 
@@ -729,7 +738,7 @@ public class GeneratedCodeTests
             }
             """);
 
-        run.Sources[EndpointHintName("TestApp.Endpoints.Ping")].ReplaceLineEndings().ShouldStartWith(
+        run.Sources[GeneratorRunner.EndpointHintName("TestApp.Endpoints.Ping")].ReplaceLineEndings().ShouldStartWith(
             $$"""
             // <auto-generated />
             #pragma warning disable CS0612, CS0618
@@ -745,7 +754,6 @@ public class GeneratedCodeTests
             using global::Microsoft.AspNetCore.Http;
             using global::Microsoft.AspNetCore.Routing;
             using global::Microsoft.Extensions.DependencyInjection;
-            using static global::FluentEndpoints.Generated.Assembly_TestApp;
             using Endpoint = global::TestApp.Endpoints.Ping;
 
             internal static partial class Assembly_TestApp
@@ -932,8 +940,8 @@ public class GeneratedCodeTests
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources.ShouldContainKey(EndpointHintName("TestApp.Endpoints.PlaceOrder"));
-        run.Sources.ShouldContainKey(ValidationHintName);
+        run.Sources.ShouldContainKey(GeneratorRunner.EndpointHintName("TestApp.Endpoints.PlaceOrder"));
+        run.Sources.ShouldContainKey(GeneratorRunner.ValidationHintName);
     }
 
     [Fact]
@@ -999,9 +1007,9 @@ public class GeneratedCodeTests
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources.ShouldContainKey(EndpointHintName("TestApp.Endpoints.PlaceOrder"));
-        run.Sources.ShouldContainKey(ValidationHintName);
-        run.Sources.ShouldContainKey(RegistrationHintName);
+        run.Sources.ShouldContainKey(GeneratorRunner.EndpointHintName("TestApp.Endpoints.PlaceOrder"));
+        run.Sources.ShouldContainKey(GeneratorRunner.ValidationHintName);
+        run.Sources.ShouldContainKey(GeneratorRunner.RegistrationHintName);
     }
 
     private const string ValidatedEndpoint =

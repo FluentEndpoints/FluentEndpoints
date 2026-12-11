@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using FluentEndpoints.Validation;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using static System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes;
 
 namespace Microsoft.Extensions.DependencyInjection;
 
@@ -15,7 +14,9 @@ public static class ValidatorServiceCollectionExtensions
         /// <see cref="IValidator{T}"/> as a scoped service: the validator bound to the scope it is resolved from.
         /// </summary>
         /// <remarks>The last registration for a type wins.</remarks>
-        public IServiceCollection AddValidator<T, [DynamicallyAccessedMembers(PublicConstructors)] TValidator>()
+        public IServiceCollection AddValidator<
+            T,
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TValidator>()
             where TValidator : Validator<T>
         {
             services.TryAddSingleton<TValidator>();

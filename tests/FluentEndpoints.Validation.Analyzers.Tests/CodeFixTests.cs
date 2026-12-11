@@ -171,16 +171,12 @@ public class CodeFixTests
         0)]
     [InlineData(
         """
-        RuleFor(x => x.End).InclusiveBetween(
-            toExpression: "Max",
-            fromSelector: x => x.Start,
-            toSelector: x => x.Max,
-            fromExpression: "Start");
+        RuleFor(x => x.End)
+            .InclusiveBetween(x => x.Start, x => x.Max, toExpression: "Max", fromExpression: "Start");
         """,
         """
-        RuleFor(x => x.End).InclusiveBetween(
-            fromSelector: x => x.Start,
-            toSelector: x => x.Max);
+        RuleFor(x => x.End)
+            .InclusiveBetween(x => x.Start, x => x.Max);
         """,
         0)]
     [InlineData(

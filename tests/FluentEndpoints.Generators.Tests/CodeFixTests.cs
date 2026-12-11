@@ -161,6 +161,63 @@ public class CodeFixTests
     }
 
     [Fact]
+    public async Task Missing_Handle_Fix_All_Adds_A_Stub_To_Every_Endpoint()
+    {
+        var fixedSource = await CodeFixRunner.FixAllAsync(
+            new AddHandleCodeFixProvider(),
+            Source(
+                """
+                sealed class Ping : IEndpoint
+                {
+                    public static void Map(IEndpointBuilder builder) => builder.MapGet("/ping");
+                }
+
+                sealed class Pong : IEndpoint
+                {
+                    public static void Map(IEndpointBuilder builder) => builder.MapGet("/pong");
+                }
+                """),
+            AddHandle);
+
+        fixedSource.Split("public Task Handle() => Task.CompletedTask;").Length.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task Hidden_Handle_Fix_All_Makes_Every_Handle_Public()
+    {
+        var fixedSource = await CodeFixRunner.FixAllAsync(
+            new MakeHandlePublicCodeFixProvider(),
+            Source(
+                """
+                sealed class Ping : IEndpoint
+                {
+                    public static void Map(IEndpointBuilder builder) => builder.MapGet("/ping");
+
+                    private string Handle() => "ping";
+                }
+
+                sealed class Pong : IEndpoint
+                {
+                    public static void Map(IEndpointBuilder builder) => builder.MapGet("/pong");
+
+                    public static string Handle() => "pong";
+                }
+                """),
+            MakeHandlePublic);
+
+        fixedSource.ShouldContain("public string Handle() => \"ping\";");
+        fixedSource.ShouldContain("public string Handle() => \"pong\";");
+        fixedSource.ShouldNotContain("static string Handle");
+    }
+
+    [Fact]
+    public void Fixes_That_Need_A_Choice_Offer_No_Fix_All()
+    {
+        new ChooseValidatorCodeFixProvider().GetFixAllProvider().ShouldBeNull();
+        new InjectServiceCodeFixProvider().GetFixAllProvider().ShouldBeNull();
+    }
+
+    [Fact]
     public async Task Generic_Handle_Gets_No_Fix()
     {
         var titles = await CodeFixRunner.TitlesAsync(

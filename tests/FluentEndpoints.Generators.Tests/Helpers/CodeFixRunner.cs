@@ -34,6 +34,37 @@ internal static class CodeFixRunner
             .ChangedSolution
             .GetDocument(document.Id)!;
 
+        return await VerifiedTextAsync(changed, fix.Diagnostic.Id);
+    }
+
+    public static async Task<string> FixAllAsync(CodeFixProvider provider, string source, string title)
+    {
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source);
+
+        var fixes = await FixesAsync(provider, document);
+        var fix = fixes.First(candidate => candidate.Action.Title == title);
+        var context = new FixAllContext(
+            document,
+            provider,
+            FixAllScope.Document,
+            fix.Action.EquivalenceKey!,
+            provider.FixableDiagnosticIds,
+            new AnalyzerDiagnosticProvider(),
+            TestContext.Current.CancellationToken);
+        var action = (await provider.GetFixAllProvider()!.GetFixAsync(context))!;
+        var operations = await action.GetOperationsAsync(TestContext.Current.CancellationToken);
+        var changed = operations
+            .OfType<ApplyChangesOperation>()
+            .Single()
+            .ChangedSolution
+            .GetDocument(document.Id)!;
+
+        return await VerifiedTextAsync(changed, fix.Diagnostic.Id);
+    }
+
+    private static async Task<string> VerifiedTextAsync(Document changed, string diagnosticId)
+    {
         var compilation = (await changed.Project.GetCompilationAsync(TestContext.Current.CancellationToken))!;
         compilation
             .GetDiagnostics(TestContext.Current.CancellationToken)
@@ -42,7 +73,7 @@ internal static class CodeFixRunner
         (await compilation
             .WithAnalyzers(GeneratorRunner.CreateAnalyzers())
             .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken))
-            .Where(diagnostic => diagnostic.Id == fix.Diagnostic.Id)
+            .Where(diagnostic => diagnostic.Id == diagnosticId)
             .ShouldBeEmpty();
         var text = await changed.GetTextAsync(TestContext.Current.CancellationToken);
         SyntaxFactory
@@ -89,6 +120,39 @@ internal static class CodeFixRunner
         }
 
         return fixes;
+    }
+
+    private sealed class AnalyzerDiagnosticProvider : FixAllContext.DiagnosticProvider
+    {
+        public override Task<IEnumerable<Diagnostic>> GetAllDiagnosticsAsync(
+            Project project,
+            CancellationToken cancellationToken)
+            => DiagnosticsAsync(project, null, cancellationToken);
+
+        public override Task<IEnumerable<Diagnostic>> GetProjectDiagnosticsAsync(
+            Project project,
+            CancellationToken cancellationToken)
+            => DiagnosticsAsync(project, null, cancellationToken);
+
+        public override Task<IEnumerable<Diagnostic>> GetDocumentDiagnosticsAsync(
+            Document document,
+            CancellationToken cancellationToken)
+            => DiagnosticsAsync(document.Project, document, cancellationToken);
+
+        private static async Task<IEnumerable<Diagnostic>> DiagnosticsAsync(
+            Project project,
+            Document? document,
+            CancellationToken cancellationToken)
+        {
+            var compilation = (await project.GetCompilationAsync(cancellationToken))!;
+            var diagnostics = await compilation
+                .WithAnalyzers(GeneratorRunner.CreateAnalyzers())
+                .GetAnalyzerDiagnosticsAsync(cancellationToken);
+
+            var tree = document is null ? null : await document.GetSyntaxTreeAsync(cancellationToken);
+
+            return diagnostics.Where(diagnostic => tree is null || diagnostic.Location.SourceTree == tree);
+        }
     }
 
     private sealed class GeneratorReference : AnalyzerReference

@@ -109,6 +109,7 @@ public class EnumRulesTests
     [Theory]
     [InlineData(2)]
     [InlineData(258)]
+    [InlineData(512)]
     public async Task IsInEnum_Rejects_Undeclared_Flag_Bits_In_A_Two_Byte_Enum(ushort modes)
     {
         var validator = new TestValidator<Account>(v => v.RuleFor(x => x.Modes).IsInEnum());

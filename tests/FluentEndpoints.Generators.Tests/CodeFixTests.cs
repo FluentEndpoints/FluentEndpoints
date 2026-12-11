@@ -211,7 +211,7 @@ public class CodeFixTests
     }
 
     [Fact]
-    public void Fixes_That_Need_A_Choice_Offer_No_Fix_All()
+    public void Fixes_That_Cannot_Batch_Offer_No_Fix_All()
     {
         new ChooseValidatorCodeFixProvider().GetFixAllProvider().ShouldBeNull();
         new InjectServiceCodeFixProvider().GetFixAllProvider().ShouldBeNull();

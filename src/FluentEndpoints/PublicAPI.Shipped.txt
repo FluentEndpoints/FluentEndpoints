@@ -1,1 +1,176 @@
 #nullable enable
+FluentEndpoints.EndpointBuilderExtensions
+FluentEndpoints.EndpointBuilderExtensions.extension(FluentEndpoints.IEndpointBuilder!)
+FluentEndpoints.EndpointBuilderExtensions.extension(FluentEndpoints.IEndpointBuilder!).MapDelete(string! pattern) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+FluentEndpoints.EndpointBuilderExtensions.extension(FluentEndpoints.IEndpointBuilder!).MapGet(string! pattern) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+FluentEndpoints.EndpointBuilderExtensions.extension(FluentEndpoints.IEndpointBuilder!).MapPatch(string! pattern) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+FluentEndpoints.EndpointBuilderExtensions.extension(FluentEndpoints.IEndpointBuilder!).MapPost(string! pattern) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+FluentEndpoints.EndpointBuilderExtensions.extension(FluentEndpoints.IEndpointBuilder!).MapPut(string! pattern) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+FluentEndpoints.FluentEndpointsOptions
+FluentEndpoints.FluentEndpointsOptions.FluentEndpointsOptions() -> void
+FluentEndpoints.FluentEndpointsOptions.IncludeBindingErrorDetails.get -> bool
+FluentEndpoints.FluentEndpointsOptions.IncludeBindingErrorDetails.set -> void
+FluentEndpoints.FluentEndpointsOptions.IncludeErrorCodes.get -> bool
+FluentEndpoints.FluentEndpointsOptions.IncludeErrorCodes.set -> void
+FluentEndpoints.FluentEndpointsOptions.MaxValidatedObjects.get -> int
+FluentEndpoints.FluentEndpointsOptions.MaxValidatedObjects.set -> void
+FluentEndpoints.FluentEndpointsOptions.MaxValidationDepth.get -> int
+FluentEndpoints.FluentEndpointsOptions.MaxValidationDepth.set -> void
+FluentEndpoints.FluentEndpointsOptions.MaxValidationErrors.get -> int
+FluentEndpoints.FluentEndpointsOptions.MaxValidationErrors.set -> void
+FluentEndpoints.Generated.BoundArray
+FluentEndpoints.Generated.BoundArray.BoundArray() -> void
+FluentEndpoints.Generated.BoundArray.Parse<T>() -> T[]!
+FluentEndpoints.Generated.BoundArray.ParseEnum<T>() -> T[]!
+FluentEndpoints.Generated.BoundArray.ParseNullable<T>() -> T?[]!
+FluentEndpoints.Generated.BoundArray.ParseNullableEnum<T>() -> T?[]!
+FluentEndpoints.Generated.BoundArray.ParseOptional<T>() -> T?[]!
+FluentEndpoints.Generated.BoundArray.ParseOptionalUri() -> System.Uri?[]!
+FluentEndpoints.Generated.BoundArray.ParseUri() -> System.Uri![]!
+FluentEndpoints.Generated.BoundArray.Value.get -> string![]!
+FluentEndpoints.Generated.BoundFile
+FluentEndpoints.Generated.BoundFile.BoundFile() -> void
+FluentEndpoints.Generated.BoundFile.Required() -> Microsoft.AspNetCore.Http.IFormFile!
+FluentEndpoints.Generated.BoundFile.Value.get -> Microsoft.AspNetCore.Http.IFormFile?
+FluentEndpoints.Generated.BoundStringValues
+FluentEndpoints.Generated.BoundStringValues.BoundStringValues() -> void
+FluentEndpoints.Generated.BoundStringValues.Required() -> Microsoft.Extensions.Primitives.StringValues
+FluentEndpoints.Generated.BoundStringValues.Value.get -> Microsoft.Extensions.Primitives.StringValues
+FluentEndpoints.Generated.BoundStringValues.ValueOrNull.get -> Microsoft.Extensions.Primitives.StringValues?
+FluentEndpoints.Generated.BoundValue
+FluentEndpoints.Generated.BoundValue.BoundValue() -> void
+FluentEndpoints.Generated.BoundValue.Parse<T>() -> T
+FluentEndpoints.Generated.BoundValue.Parse<T>(T? fallback) -> T?
+FluentEndpoints.Generated.BoundValue.ParseEnum<T>() -> T
+FluentEndpoints.Generated.BoundValue.ParseEnum<T>(T fallback) -> T
+FluentEndpoints.Generated.BoundValue.ParseNullable<T>(T? fallback) -> T?
+FluentEndpoints.Generated.BoundValue.ParseNullableEnum<T>(T? fallback) -> T?
+FluentEndpoints.Generated.BoundValue.ParseUri() -> System.Uri!
+FluentEndpoints.Generated.BoundValue.ParseUri(System.Uri? fallback) -> System.Uri?
+FluentEndpoints.Generated.BoundValue.Required() -> string!
+FluentEndpoints.Generated.BoundValue.Value.get -> string?
+FluentEndpoints.Generated.EndpointBuilder
+FluentEndpoints.Generated.EndpointBuilder.Map(System.Net.Http.HttpMethod! method, string! pattern) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+FluentEndpoints.Generated.EndpointFilters
+FluentEndpoints.Generated.EndpointFilters.EndpointFilters(Microsoft.AspNetCore.Http.EndpointFilterDelegate! pipeline, System.Text.Json.Serialization.Metadata.JsonTypeInfo<object?>! typeInfo) -> void
+FluentEndpoints.Generated.EndpointFilters.InvokeAsync(Microsoft.AspNetCore.Http.EndpointFilterInvocationContext! context) -> System.Threading.Tasks.ValueTask<object?>
+FluentEndpoints.Generated.EndpointFilters.WriteAsync(Microsoft.AspNetCore.Http.HttpContext! context, object? result) -> System.Threading.Tasks.Task!
+FluentEndpoints.Generated.EndpointJson
+FluentEndpoints.Generated.EndpointMetadata
+FluentEndpoints.Generated.EndpointOptions
+FluentEndpoints.Generated.EndpointTask
+FluentEndpoints.Generated.ErrorKeyMap
+FluentEndpoints.Generated.ErrorKeyMap.ErrorKeyMap(params System.ReadOnlySpan<FluentEndpoints.Generated.ErrorKeyMember> members) -> void
+FluentEndpoints.Generated.ErrorKeyMember
+FluentEndpoints.Generated.ErrorKeyMember.ErrorKeyMember() -> void
+FluentEndpoints.Generated.ErrorKeyMember.ErrorKeyMember(string! name, string! key) -> void
+FluentEndpoints.Generated.ErrorKeyMember.ErrorKeyMember(string! name, string! key, System.Func<FluentEndpoints.Generated.ErrorKeyMap!>! keys) -> void
+FluentEndpoints.Generated.ErrorKeyMember.ErrorKeyMember(string! name, System.Func<FluentEndpoints.Generated.ErrorKeyMap!>! keys) -> void
+FluentEndpoints.Generated.JsonBody<T>
+FluentEndpoints.Generated.JsonBody<T>.Deconstruct(out T? Value, out bool IsEmpty, out System.Text.Json.JsonException? Error) -> void
+FluentEndpoints.Generated.JsonBody<T>.Equals(FluentEndpoints.Generated.JsonBody<T> other) -> bool
+FluentEndpoints.Generated.JsonBody<T>.Error.get -> System.Text.Json.JsonException?
+FluentEndpoints.Generated.JsonBody<T>.Error.init -> void
+FluentEndpoints.Generated.JsonBody<T>.IsEmpty.get -> bool
+FluentEndpoints.Generated.JsonBody<T>.IsEmpty.init -> void
+FluentEndpoints.Generated.JsonBody<T>.JsonBody() -> void
+FluentEndpoints.Generated.JsonBody<T>.JsonBody(T? Value, bool IsEmpty, System.Text.Json.JsonException? Error) -> void
+FluentEndpoints.Generated.JsonBody<T>.Value.get -> T?
+FluentEndpoints.Generated.JsonBody<T>.Value.init -> void
+FluentEndpoints.Generated.ParameterBindingMetadata
+FluentEndpoints.Generated.ParameterBindingMetadata.HasBindAsync.get -> bool
+FluentEndpoints.Generated.ParameterBindingMetadata.HasTryParse.get -> bool
+FluentEndpoints.Generated.ParameterBindingMetadata.IsOptional.get -> bool
+FluentEndpoints.Generated.ParameterBindingMetadata.Name.get -> string!
+FluentEndpoints.Generated.ParameterBindingMetadata.ParameterBindingMetadata(string! name, System.Reflection.ParameterInfo! parameterInfo, bool hasTryParse, bool hasBindAsync, bool isOptional) -> void
+FluentEndpoints.Generated.ParameterBindingMetadata.ParameterInfo.get -> System.Reflection.ParameterInfo!
+FluentEndpoints.Generated.PropertyParameterInfo
+FluentEndpoints.Generated.PropertyParameterInfo.PropertyParameterInfo(System.Reflection.PropertyInfo! property, System.Reflection.ParameterInfo? constructorParameter) -> void
+FluentEndpoints.Generated.RequestBinder
+FluentEndpoints.Generated.RequestBinder.BindAsync<T>(System.Reflection.ParameterInfo! parameter) -> System.Threading.Tasks.ValueTask<T?>
+FluentEndpoints.Generated.RequestBinder.Body<T>(FluentEndpoints.Generated.JsonBody<T> body, bool allowEmpty = false) -> T
+FluentEndpoints.Generated.RequestBinder.File(Microsoft.AspNetCore.Http.IFormFileCollection! files, string! name) -> FluentEndpoints.Generated.BoundFile
+FluentEndpoints.Generated.RequestBinder.Header(string! name) -> FluentEndpoints.Generated.BoundValue
+FluentEndpoints.Generated.RequestBinder.HeaderArray(string! name) -> FluentEndpoints.Generated.BoundArray
+FluentEndpoints.Generated.RequestBinder.HeaderValues(string! name) -> FluentEndpoints.Generated.BoundStringValues
+FluentEndpoints.Generated.RequestBinder.Query(string! name) -> FluentEndpoints.Generated.BoundValue
+FluentEndpoints.Generated.RequestBinder.QueryArray(string! name) -> FluentEndpoints.Generated.BoundArray
+FluentEndpoints.Generated.RequestBinder.QueryValues(string! name) -> FluentEndpoints.Generated.BoundStringValues
+FluentEndpoints.Generated.RequestBinder.RequestBinder() -> void
+FluentEndpoints.Generated.RequestBinder.RequestBinder(Microsoft.AspNetCore.Http.HttpContext! context) -> void
+FluentEndpoints.Generated.RequestBinder.Required<T>(T? value, string! key) -> T!
+FluentEndpoints.Generated.RequestBinder.Route(string! name) -> FluentEndpoints.Generated.BoundValue
+FluentEndpoints.Generated.RequestBinder.RouteOrQuery(string! name, bool isRoute) -> FluentEndpoints.Generated.BoundValue
+FluentEndpoints.Generated.RequestBinder.TryWriteErrorsAsync() -> System.Threading.Tasks.ValueTask<bool>
+FluentEndpoints.Generated.RequestBody
+FluentEndpoints.Generated.RequestErrors
+FluentEndpoints.Generated.RequestErrors.Add(string! key, string! message, string? code) -> void
+FluentEndpoints.Generated.RequestErrors.RequestErrors() -> void
+FluentEndpoints.Generated.RequestErrors.TryWriteAsync(Microsoft.AspNetCore.Http.HttpContext! context) -> System.Threading.Tasks.ValueTask<bool>
+FluentEndpoints.Generated.RequestForm
+FluentEndpoints.Generated.ResponseWriter
+FluentEndpoints.Generated.RuntimeServices
+FluentEndpoints.IEndpoint
+FluentEndpoints.IEndpoint.Map(FluentEndpoints.IEndpointBuilder! builder) -> void
+FluentEndpoints.IEndpointBuilder
+FluentEndpoints.IEndpointBuilder.Map(System.Net.Http.HttpMethod! method, string! pattern) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+FluentEndpoints.ValidationExtensions
+FluentEndpoints.ValidationExtensions.extension(Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!)
+FluentEndpoints.ValidationExtensions.extension(Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!).AddValidation<TValidator>() -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!
+FluentEndpoints.ValidationExtensions.extension(Microsoft.AspNetCore.Builder.RouteHandlerBuilder!)
+FluentEndpoints.ValidationExtensions.extension(Microsoft.AspNetCore.Builder.RouteHandlerBuilder!).AddValidation<TValidator>() -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+FluentEndpoints.ValidatorMetadata
+FluentEndpoints.ValidatorMetadata.ValidatorMetadata(System.Type! validatorType) -> void
+FluentEndpoints.ValidatorMetadata.ValidatorType.get -> System.Type!
+const FluentEndpoints.Generated.EndpointBuilder.HandleFlags = System.Reflection.BindingFlags.DeclaredOnly | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public -> System.Reflection.BindingFlags
+override FluentEndpoints.Generated.JsonBody<T>.GetHashCode() -> int
+override FluentEndpoints.Generated.PropertyParameterInfo.DefaultValue.get -> object?
+override FluentEndpoints.Generated.PropertyParameterInfo.GetCustomAttributes(bool inherit) -> object![]!
+override FluentEndpoints.Generated.PropertyParameterInfo.GetCustomAttributes(System.Type! attributeType, bool inherit) -> object![]!
+override FluentEndpoints.Generated.PropertyParameterInfo.GetCustomAttributesData() -> System.Collections.Generic.IList<System.Reflection.CustomAttributeData!>!
+override FluentEndpoints.Generated.PropertyParameterInfo.HasDefaultValue.get -> bool
+override FluentEndpoints.Generated.PropertyParameterInfo.IsDefined(System.Type! attributeType, bool inherit) -> bool
+override FluentEndpoints.Generated.PropertyParameterInfo.Member.get -> System.Reflection.MemberInfo!
+override FluentEndpoints.Generated.PropertyParameterInfo.MetadataToken.get -> int
+override FluentEndpoints.Generated.PropertyParameterInfo.Name.get -> string?
+override FluentEndpoints.Generated.PropertyParameterInfo.ParameterType.get -> System.Type!
+override FluentEndpoints.Generated.PropertyParameterInfo.Position.get -> int
+override FluentEndpoints.Generated.PropertyParameterInfo.RawDefaultValue.get -> object?
+static FluentEndpoints.EndpointBuilderExtensions.MapDelete(this FluentEndpoints.IEndpointBuilder! builder, string! pattern) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+static FluentEndpoints.EndpointBuilderExtensions.MapGet(this FluentEndpoints.IEndpointBuilder! builder, string! pattern) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+static FluentEndpoints.EndpointBuilderExtensions.MapPatch(this FluentEndpoints.IEndpointBuilder! builder, string! pattern) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+static FluentEndpoints.EndpointBuilderExtensions.MapPost(this FluentEndpoints.IEndpointBuilder! builder, string! pattern) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+static FluentEndpoints.EndpointBuilderExtensions.MapPut(this FluentEndpoints.IEndpointBuilder! builder, string! pattern) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+static FluentEndpoints.Generated.EndpointBuilder.Map<TEndpoint>(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! routes, string! name, System.Reflection.MethodInfo! handle, System.Func<System.Reflection.MethodInfo!, Microsoft.AspNetCore.Http.RequestDelegateFactoryOptions?, Microsoft.AspNetCore.Http.RequestDelegateMetadataResult!>! populateMetadata, System.Func<System.Delegate!, Microsoft.AspNetCore.Http.RequestDelegateFactoryOptions!, Microsoft.AspNetCore.Http.RequestDelegateMetadataResult?, Microsoft.AspNetCore.Http.RequestDelegateResult!>! createRequestDelegate) -> void
+static FluentEndpoints.Generated.EndpointFilters.Build(Microsoft.AspNetCore.Http.RequestDelegateFactoryOptions! options, System.Reflection.MethodInfo! method, Microsoft.AspNetCore.Http.EndpointFilterDelegate! invocation) -> FluentEndpoints.Generated.EndpointFilters?
+static FluentEndpoints.Generated.EndpointJson.TypeInfo<T>(Microsoft.AspNetCore.Http.RequestDelegateFactoryOptions! options) -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>!
+static FluentEndpoints.Generated.EndpointMetadata.AcceptsFormFiles<T>() -> Microsoft.AspNetCore.Http.Metadata.AcceptsMetadata!
+static FluentEndpoints.Generated.EndpointMetadata.AcceptsJson<T>(bool isOptional) -> Microsoft.AspNetCore.Http.Metadata.AcceptsMetadata!
+static FluentEndpoints.Generated.EndpointMetadata.FromParameter<T>(System.Reflection.ParameterInfo! parameter, Microsoft.AspNetCore.Builder.EndpointBuilder! builder) -> void
+static FluentEndpoints.Generated.EndpointMetadata.FromReturnType<T>(System.Reflection.MethodInfo! method, Microsoft.AspNetCore.Builder.EndpointBuilder! builder) -> void
+static FluentEndpoints.Generated.EndpointMetadata.ValidationProblem() -> Microsoft.AspNetCore.Http.ProducesResponseTypeMetadata!
+static FluentEndpoints.Generated.EndpointOptions.Builder(Microsoft.AspNetCore.Http.RequestDelegateFactoryOptions? options) -> Microsoft.AspNetCore.Builder.EndpointBuilder!
+static FluentEndpoints.Generated.EndpointTask.NotNull(System.Threading.Tasks.Task? task) -> System.Threading.Tasks.Task!
+static FluentEndpoints.Generated.EndpointTask.NotNull<T>(System.Threading.Tasks.Task<T>? task) -> System.Threading.Tasks.Task<T>!
+static FluentEndpoints.Generated.ErrorKeyMap.Append(string! key, string! path) -> string!
+static FluentEndpoints.Generated.ErrorKeyMap.Rename(string! path, params System.ReadOnlySpan<FluentEndpoints.Generated.ErrorKeyMember> members) -> string!
+static FluentEndpoints.Generated.ErrorKeyMap.Translate(string! path, System.Text.Json.JsonNamingPolicy? policy) -> string!
+static FluentEndpoints.Generated.ErrorKeyMap.Translate(string! path, System.Text.Json.JsonNamingPolicy? policy, FluentEndpoints.Generated.ErrorKeyMap! keys) -> string!
+static FluentEndpoints.Generated.ErrorKeyMap.Under(string! path, string! member) -> string?
+static FluentEndpoints.Generated.JsonBody<T>.operator !=(FluentEndpoints.Generated.JsonBody<T> left, FluentEndpoints.Generated.JsonBody<T> right) -> bool
+static FluentEndpoints.Generated.JsonBody<T>.operator ==(FluentEndpoints.Generated.JsonBody<T> left, FluentEndpoints.Generated.JsonBody<T> right) -> bool
+static FluentEndpoints.Generated.RequestBinder.IsRoute(Microsoft.AspNetCore.Http.RequestDelegateFactoryOptions! options, string! name) -> bool
+static FluentEndpoints.Generated.RequestBody.InferredBodyError(System.ReadOnlySpan<(string! Name, string! Source)> parameters) -> System.InvalidOperationException!
+static FluentEndpoints.Generated.RequestBody.ReadAsync<T>(Microsoft.AspNetCore.Http.HttpContext! context, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo, T? absent = default(T?)) -> System.Threading.Tasks.ValueTask<FluentEndpoints.Generated.JsonBody<T>?>
+static FluentEndpoints.Generated.RequestForm.ReadFilesAsync(Microsoft.AspNetCore.Http.HttpContext! context) -> System.Threading.Tasks.ValueTask<Microsoft.AspNetCore.Http.IFormFileCollection?>
+static FluentEndpoints.Generated.ResponseWriter.ExecuteAsync(Microsoft.AspNetCore.Http.HttpContext! context, Microsoft.AspNetCore.Http.IResult? result) -> System.Threading.Tasks.Task!
+static FluentEndpoints.Generated.ResponseWriter.WriteJsonAsync<T>(Microsoft.AspNetCore.Http.HttpContext! context, T? value, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo) -> System.Threading.Tasks.Task!
+static FluentEndpoints.Generated.ResponseWriter.WriteObjectAsync(Microsoft.AspNetCore.Http.HttpContext! context, object? value, System.Text.Json.Serialization.Metadata.JsonTypeInfo<object?>! typeInfo) -> System.Threading.Tasks.Task!
+static FluentEndpoints.Generated.ResponseWriter.WriteTextAsync(Microsoft.AspNetCore.Http.HttpContext! context, string? text) -> System.Threading.Tasks.Task!
+static FluentEndpoints.Generated.RuntimeServices.Add(Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> void
+static FluentEndpoints.ValidationExtensions.AddValidation<TValidator>(this Microsoft.AspNetCore.Builder.IEndpointConventionBuilder! builder) -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!
+static FluentEndpoints.ValidationExtensions.AddValidation<TValidator>(this Microsoft.AspNetCore.Builder.RouteHandlerBuilder! builder) -> Microsoft.AspNetCore.Builder.RouteHandlerBuilder!
+static readonly FluentEndpoints.Generated.EndpointMetadata.DisableCookieRedirect -> Microsoft.AspNetCore.Http.Metadata.IDisableCookieRedirectMetadata!
+static readonly FluentEndpoints.Generated.EndpointMetadata.RequireAntiforgery -> Microsoft.AspNetCore.Antiforgery.IAntiforgeryMetadata!
+~override FluentEndpoints.Generated.JsonBody<T>.Equals(object obj) -> bool
+~override FluentEndpoints.Generated.JsonBody<T>.ToString() -> string

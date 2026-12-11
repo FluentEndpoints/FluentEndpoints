@@ -1,1 +1,406 @@
 #nullable enable
+FluentEndpoints.Validation.ChainOptions
+FluentEndpoints.Validation.ChainOptions.extension<T, TProperty>(FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>!)
+FluentEndpoints.Validation.ChainOptions.extension<T, TProperty>(FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>!).StopOnFirstFailure() -> FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.ChainOptions.extension<T, TProperty>(FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>!).WithName(System.Func<T, string!>! displayName) -> FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.ChainOptions.extension<T, TProperty>(FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>!).WithName(string! displayName) -> FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.ChainOptions.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!)
+FluentEndpoints.Validation.ChainOptions.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!).StopOnFirstFailure() -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.ChainOptions.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!).WithName(System.Func<T, string!>! displayName) -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.ChainOptions.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!).WithName(string! displayName) -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.ChainOptions.extension<T, TProperty>(FluentEndpoints.Validation.IRuleOptions<T, TProperty>!)
+FluentEndpoints.Validation.ChainOptions.extension<T, TProperty>(FluentEndpoints.Validation.IRuleOptions<T, TProperty>!).StopOnFirstFailure() -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.ChainOptions.extension<T, TProperty>(FluentEndpoints.Validation.IRuleOptions<T, TProperty>!).WithName(System.Func<T, string!>! displayName) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.ChainOptions.extension<T, TProperty>(FluentEndpoints.Validation.IRuleOptions<T, TProperty>!).WithName(string! displayName) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.ComparisonRules
+FluentEndpoints.Validation.NullableComparisonRules
+FluentEndpoints.Validation.StringComparisonRules
+FluentEndpoints.Validation.NullableComparisonRules.extension<T, TStruct>(FluentEndpoints.Validation.IRuleBuilder<T, TStruct>!)
+FluentEndpoints.Validation.NullableComparisonRules.extension<T, TStruct>(FluentEndpoints.Validation.IRuleBuilder<T, TStruct>!).ExclusiveBetween(System.Func<T, TStruct?>! fromSelector, System.Func<T, TStruct?>! toSelector, string? fromExpression = null, string? toExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TStruct>!
+FluentEndpoints.Validation.NullableComparisonRules.extension<T, TStruct>(FluentEndpoints.Validation.IRuleBuilder<T, TStruct>!).GreaterThan(System.Func<T, TStruct?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TStruct>!
+FluentEndpoints.Validation.NullableComparisonRules.extension<T, TStruct>(FluentEndpoints.Validation.IRuleBuilder<T, TStruct>!).GreaterThanOrEqualTo(System.Func<T, TStruct?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TStruct>!
+FluentEndpoints.Validation.NullableComparisonRules.extension<T, TStruct>(FluentEndpoints.Validation.IRuleBuilder<T, TStruct>!).InclusiveBetween(System.Func<T, TStruct?>! fromSelector, System.Func<T, TStruct?>! toSelector, string? fromExpression = null, string? toExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TStruct>!
+FluentEndpoints.Validation.NullableComparisonRules.extension<T, TStruct>(FluentEndpoints.Validation.IRuleBuilder<T, TStruct>!).LessThan(System.Func<T, TStruct?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TStruct>!
+FluentEndpoints.Validation.NullableComparisonRules.extension<T, TStruct>(FluentEndpoints.Validation.IRuleBuilder<T, TStruct>!).LessThanOrEqualTo(System.Func<T, TStruct?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TStruct>!
+FluentEndpoints.Validation.ComparisonRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!)
+FluentEndpoints.Validation.ComparisonRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).ExclusiveBetween(System.Func<T, TValue?>! fromSelector, System.Func<T, TValue?>! toSelector, string? fromExpression = null, string? toExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.ComparisonRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).ExclusiveBetween(TValue from, TValue to) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.ComparisonRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).GreaterThan(System.Func<T, TValue?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.ComparisonRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).GreaterThan(TValue limit) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.ComparisonRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).GreaterThanOrEqualTo(System.Func<T, TValue?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.ComparisonRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).GreaterThanOrEqualTo(TValue limit) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.ComparisonRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).InclusiveBetween(System.Func<T, TValue?>! fromSelector, System.Func<T, TValue?>! toSelector, string? fromExpression = null, string? toExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.ComparisonRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).InclusiveBetween(TValue from, TValue to) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.ComparisonRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).LessThan(System.Func<T, TValue?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.ComparisonRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).LessThan(TValue limit) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.ComparisonRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).LessThanOrEqualTo(System.Func<T, TValue?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.ComparisonRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).LessThanOrEqualTo(TValue limit) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.StringComparisonRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!)
+FluentEndpoints.Validation.StringComparisonRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).ExclusiveBetween(System.Func<T, string?>! fromSelector, System.Func<T, string?>! toSelector, string? fromExpression = null, string? toExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.StringComparisonRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).ExclusiveBetween(string! from, string! to) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.StringComparisonRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).GreaterThan(System.Func<T, string?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.StringComparisonRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).GreaterThan(string! limit) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.StringComparisonRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).GreaterThanOrEqualTo(System.Func<T, string?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.StringComparisonRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).GreaterThanOrEqualTo(string! limit) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.StringComparisonRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).InclusiveBetween(System.Func<T, string?>! fromSelector, System.Func<T, string?>! toSelector, string? fromExpression = null, string? toExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.StringComparisonRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).InclusiveBetween(string! from, string! to) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.StringComparisonRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).LessThan(System.Func<T, string?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.StringComparisonRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).LessThan(string! limit) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.StringComparisonRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).LessThanOrEqualTo(System.Func<T, string?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.StringComparisonRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).LessThanOrEqualTo(string! limit) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.EnumRules
+FluentEndpoints.Validation.EnumRules.extension<T, TEnum>(FluentEndpoints.Validation.IRuleBuilder<T, TEnum>!)
+FluentEndpoints.Validation.EnumRules.extension<T, TEnum>(FluentEndpoints.Validation.IRuleBuilder<T, TEnum>!).IsInEnum() -> FluentEndpoints.Validation.IRuleOptions<T, TEnum>!
+FluentEndpoints.Validation.EnumRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!)
+FluentEndpoints.Validation.EnumRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).IsEnumName(System.Type! enumType, bool ignoreCase = false) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.EqualityRules
+FluentEndpoints.Validation.NullableEqualityRules
+FluentEndpoints.Validation.NullableEqualityRules.extension<T, TStruct>(FluentEndpoints.Validation.IRuleBuilder<T, TStruct>!)
+FluentEndpoints.Validation.NullableEqualityRules.extension<T, TStruct>(FluentEndpoints.Validation.IRuleBuilder<T, TStruct>!).Equal(System.Func<T, TStruct?>! other, System.Collections.Generic.IEqualityComparer<TStruct>? comparer = null, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TStruct>!
+FluentEndpoints.Validation.NullableEqualityRules.extension<T, TStruct>(FluentEndpoints.Validation.IRuleBuilder<T, TStruct>!).NotEqual(System.Func<T, TStruct?>! other, System.Collections.Generic.IEqualityComparer<TStruct>? comparer = null, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TStruct>!
+FluentEndpoints.Validation.EqualityRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!)
+FluentEndpoints.Validation.EqualityRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).Equal(System.Func<T, TValue?>! other, System.Collections.Generic.IEqualityComparer<TValue>? comparer = null, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.EqualityRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).Equal(TValue value) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.EqualityRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).Equal(TValue value, System.Collections.Generic.IEqualityComparer<TValue>? comparer) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.EqualityRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).NotEqual(System.Func<T, TValue?>! other, System.Collections.Generic.IEqualityComparer<TValue>? comparer = null, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.EqualityRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).NotEqual(TValue value) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.EqualityRules.extension<T, TValue>(FluentEndpoints.Validation.IRuleBuilder<T, TValue>!).NotEqual(TValue value, System.Collections.Generic.IEqualityComparer<TValue>? comparer) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+FluentEndpoints.Validation.FormatMetadata
+FluentEndpoints.Validation.FormatMetadata.<Clone>$() -> FluentEndpoints.Validation.FormatMetadata!
+FluentEndpoints.Validation.FormatMetadata.Deconstruct(out string! Format) -> void
+FluentEndpoints.Validation.FormatMetadata.Equals(FluentEndpoints.Validation.FormatMetadata? other) -> bool
+FluentEndpoints.Validation.FormatMetadata.Format.get -> string!
+FluentEndpoints.Validation.FormatMetadata.Format.init -> void
+FluentEndpoints.Validation.FormatMetadata.FormatMetadata(string! Format) -> void
+FluentEndpoints.Validation.ICollectionRuleBuilder<T, TItem>
+FluentEndpoints.Validation.ICollectionRuleBuilder<T, TItem>.Where(System.Func<TItem, bool>! predicate) -> FluentEndpoints.Validation.IRuleBuilder<T, TItem>!
+FluentEndpoints.Validation.IConditionBuilder<T>
+FluentEndpoints.Validation.IConditionBuilder<T>.Otherwise(System.Action<FluentEndpoints.Validation.IValidationRules<T>!>! rules) -> void
+FluentEndpoints.Validation.INullableCollectionRuleBuilder<T, TItem>
+FluentEndpoints.Validation.INullableCollectionRuleBuilder<T, TItem>.Where(System.Func<TItem, bool>! predicate) -> FluentEndpoints.Validation.INullableRuleBuilder<T, TItem>!
+FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>
+FluentEndpoints.Validation.IRuleBuilder<T, TProperty>
+FluentEndpoints.Validation.IRuleBuilder<T, TProperty>.Custom(System.Action<TProperty, FluentEndpoints.Validation.RuleContext<T>>! rule) -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.IRuleBuilder<T, TProperty>.CustomAsync(System.Func<TProperty, FluentEndpoints.Validation.RuleContext<T>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! rule) -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.IRuleBuilder<T, TProperty>.Must(System.Func<TProperty, bool>! predicate) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.IRuleBuilder<T, TProperty>.Must(System.Func<TProperty, FluentEndpoints.Validation.RuleContext<T>, bool>! predicate) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.IRuleBuilder<T, TProperty>.MustAsync(System.Func<TProperty, FluentEndpoints.Validation.RuleContext<T>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<bool>>! predicate) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.IRuleBuilder<T, TProperty>.MustAsync(System.Func<TProperty, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<bool>>! predicate) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.IRuleBuilder<T, TProperty>.RuleFor<TNext>(System.Func<T, TNext?>! selector, string? expression = null) -> FluentEndpoints.Validation.INullableRuleBuilder<T, TNext>!
+FluentEndpoints.Validation.IRuleBuilder<T, TProperty>.RuleFor<TNext>(System.Func<T, TNext?>! selector, string? expression = null) -> FluentEndpoints.Validation.IRuleBuilder<T, TNext>!
+FluentEndpoints.Validation.IRuleBuilder<T, TProperty>.RuleForEach<TItem>(System.Func<T, System.Collections.Generic.IEnumerable<TItem?>?>! selector, string? expression = null) -> FluentEndpoints.Validation.ICollectionRuleBuilder<T, TItem>!
+FluentEndpoints.Validation.IRuleBuilder<T, TProperty>.RuleForEach<TItem>(System.Func<T, System.Collections.Generic.IEnumerable<TItem?>?>! selector, string? expression = null) -> FluentEndpoints.Validation.INullableCollectionRuleBuilder<T, TItem>!
+FluentEndpoints.Validation.IRuleBuilder<T, TProperty>.SetDerivedValidator<TDerived, TValidator>() -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.IRuleBuilder<T, TProperty>.SetValidator(FluentEndpoints.Validation.IValidator<TProperty>! validator) -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.IRuleBuilder<T, TProperty>.SetValidator<TValidator>() -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.IRuleMetadata
+FluentEndpoints.Validation.IRuleOptions<T, TProperty>
+FluentEndpoints.Validation.IRuleOptions<T, TProperty>.WithDefaultMessage(string! message) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.IRuleOptions<T, TProperty>.WithDefaultMessage(System.Func<FluentEndpoints.Validation.RuleMessageContext, FluentEndpoints.Validation.RuleMessage!>! message) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.IRuleOptions<T, TProperty>.WithErrorCode(string! errorCode) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.IRuleOptions<T, TProperty>.WithMessage(string! message) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.IRuleOptions<T, TProperty>.WithMessage(System.Func<T, TProperty, string!>! messageFactory) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.IRuleOptions<T, TProperty>.WithMetadata(FluentEndpoints.Validation.IRuleMetadata! metadata) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.IValidationMessageProvider
+FluentEndpoints.Validation.IValidationMessageProvider.GetMessage(string! errorCode) -> string?
+FluentEndpoints.Validation.IValidationRules<T>
+FluentEndpoints.Validation.IValidationRules<T>.Include(FluentEndpoints.Validation.IValidator<T>! validator) -> void
+FluentEndpoints.Validation.IValidationRules<T>.Include<TValidator>() -> void
+FluentEndpoints.Validation.IValidationRules<T>.RuleFor<TProperty>(System.Func<T, TProperty?>! selector, string? expression = null) -> FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.IValidationRules<T>.RuleFor<TProperty>(System.Func<T, TProperty?>! selector, string? expression = null) -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.IValidationRules<T>.RuleForEach<TItem>(System.Func<T, System.Collections.Generic.IEnumerable<TItem?>?>! selector, string? expression = null) -> FluentEndpoints.Validation.ICollectionRuleBuilder<T, TItem>!
+FluentEndpoints.Validation.IValidationRules<T>.RuleForEach<TItem>(System.Func<T, System.Collections.Generic.IEnumerable<TItem?>?>! selector, string? expression = null) -> FluentEndpoints.Validation.INullableCollectionRuleBuilder<T, TItem>!
+FluentEndpoints.Validation.IValidator<T>
+FluentEndpoints.Validation.IValidator<T>.ValidateAsync(T instance, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<FluentEndpoints.Validation.ValidationResult!>
+FluentEndpoints.Validation.InlineValidator<T>
+FluentEndpoints.Validation.InlineValidator<T>.InlineValidator(System.Action<FluentEndpoints.Validation.IValidationRules<T>!>! rules) -> void
+FluentEndpoints.Validation.LengthMetadata
+FluentEndpoints.Validation.LengthMetadata.<Clone>$() -> FluentEndpoints.Validation.LengthMetadata!
+FluentEndpoints.Validation.LengthMetadata.Deconstruct(out int? Minimum, out int? Maximum) -> void
+FluentEndpoints.Validation.LengthMetadata.Equals(FluentEndpoints.Validation.LengthMetadata? other) -> bool
+FluentEndpoints.Validation.LengthMetadata.LengthMetadata(int? Minimum, int? Maximum) -> void
+FluentEndpoints.Validation.LengthMetadata.Maximum.get -> int?
+FluentEndpoints.Validation.LengthMetadata.Maximum.init -> void
+FluentEndpoints.Validation.LengthMetadata.Minimum.get -> int?
+FluentEndpoints.Validation.LengthMetadata.Minimum.init -> void
+FluentEndpoints.Validation.LengthRules
+FluentEndpoints.Validation.LengthRules.extension<T, TItem>(FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Generic.IEnumerable<TItem>!>!)
+FluentEndpoints.Validation.LengthRules.extension<T, TItem>(FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Generic.IEnumerable<TItem>!>!).Length(int min, int max) -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Generic.IEnumerable<TItem>!>!
+FluentEndpoints.Validation.LengthRules.extension<T, TItem>(FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Generic.IEnumerable<TItem>!>!).MaxLength(int max) -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Generic.IEnumerable<TItem>!>!
+FluentEndpoints.Validation.LengthRules.extension<T, TItem>(FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Generic.IEnumerable<TItem>!>!).MinLength(int min) -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Generic.IEnumerable<TItem>!>!
+FluentEndpoints.Validation.LengthRules.extension<T, TItem>(FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Immutable.ImmutableArray<TItem>>!)
+FluentEndpoints.Validation.LengthRules.extension<T, TItem>(FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Immutable.ImmutableArray<TItem>>!).Length(int min, int max) -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Immutable.ImmutableArray<TItem>>!
+FluentEndpoints.Validation.LengthRules.extension<T, TItem>(FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Immutable.ImmutableArray<TItem>>!).MaxLength(int max) -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Immutable.ImmutableArray<TItem>>!
+FluentEndpoints.Validation.LengthRules.extension<T, TItem>(FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Immutable.ImmutableArray<TItem>>!).MinLength(int min) -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Immutable.ImmutableArray<TItem>>!
+FluentEndpoints.Validation.LengthRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!)
+FluentEndpoints.Validation.LengthRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).Length(int min, int max) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.LengthRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).MaxLength(int max) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.LengthRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).MinLength(int min) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.NestedRules
+FluentEndpoints.Validation.NestedRules.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!)
+FluentEndpoints.Validation.NestedRules.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!).ChildRules(System.Action<FluentEndpoints.Validation.IValidationRules<TProperty>!>! rules) -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.NestedRules.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!).SetDerivedValidator<TDerived>(FluentEndpoints.Validation.IValidator<TDerived>! validator) -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.NumberRules
+FluentEndpoints.Validation.NumberRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, decimal>!)
+FluentEndpoints.Validation.NumberRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, decimal>!).PrecisionScale(int precision, int scale, bool ignoreTrailingZeros = false) -> FluentEndpoints.Validation.IRuleOptions<T, decimal>!
+FluentEndpoints.Validation.PatternMetadata
+FluentEndpoints.Validation.PatternMetadata.<Clone>$() -> FluentEndpoints.Validation.PatternMetadata!
+FluentEndpoints.Validation.PatternMetadata.Deconstruct(out string! Pattern) -> void
+FluentEndpoints.Validation.PatternMetadata.Equals(FluentEndpoints.Validation.PatternMetadata? other) -> bool
+FluentEndpoints.Validation.PatternMetadata.Pattern.get -> string!
+FluentEndpoints.Validation.PatternMetadata.Pattern.init -> void
+FluentEndpoints.Validation.PatternMetadata.PatternMetadata(string! Pattern) -> void
+FluentEndpoints.Validation.PresenceRules
+FluentEndpoints.Validation.PresenceRules.extension<T, TItem>(FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Generic.IEnumerable<TItem>!>!)
+FluentEndpoints.Validation.PresenceRules.extension<T, TItem>(FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Generic.IEnumerable<TItem>!>!).Empty() -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Generic.IEnumerable<TItem>!>!
+FluentEndpoints.Validation.PresenceRules.extension<T, TItem>(FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Generic.IEnumerable<TItem>!>!).NotEmpty() -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Generic.IEnumerable<TItem>!>!
+FluentEndpoints.Validation.PresenceRules.extension<T, TItem>(FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Immutable.ImmutableArray<TItem>>!)
+FluentEndpoints.Validation.PresenceRules.extension<T, TItem>(FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Immutable.ImmutableArray<TItem>>!).Empty() -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Immutable.ImmutableArray<TItem>>!
+FluentEndpoints.Validation.PresenceRules.extension<T, TItem>(FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Immutable.ImmutableArray<TItem>>!).NotEmpty() -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Immutable.ImmutableArray<TItem>>!
+FluentEndpoints.Validation.PresenceRules.extension<T, TProperty>(FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>!)
+FluentEndpoints.Validation.PresenceRules.extension<T, TProperty>(FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>!).NotNull() -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.PresenceRules.extension<T, TProperty>(FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>!).Null() -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.PresenceRules.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty!>!)
+FluentEndpoints.Validation.PresenceRules.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty!>!).NotNull() -> FluentEndpoints.Validation.IRuleOptions<T, TProperty!>!
+FluentEndpoints.Validation.PresenceRules.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty!>!).Null() -> FluentEndpoints.Validation.IRuleOptions<T, TProperty!>!
+FluentEndpoints.Validation.PresenceRules.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!)
+FluentEndpoints.Validation.PresenceRules.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!).Empty() -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.PresenceRules.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!).NotEmpty() -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.PresenceRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!)
+FluentEndpoints.Validation.PresenceRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).Empty() -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.PresenceRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).NotEmpty() -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.RangeMetadata
+FluentEndpoints.Validation.RangeMetadata.<Clone>$() -> FluentEndpoints.Validation.RangeMetadata!
+FluentEndpoints.Validation.RangeMetadata.Deconstruct(out object? Minimum, out object? Maximum, out bool ExclusiveMinimum, out bool ExclusiveMaximum) -> void
+FluentEndpoints.Validation.RangeMetadata.Equals(FluentEndpoints.Validation.RangeMetadata? other) -> bool
+FluentEndpoints.Validation.RangeMetadata.ExclusiveMaximum.get -> bool
+FluentEndpoints.Validation.RangeMetadata.ExclusiveMaximum.init -> void
+FluentEndpoints.Validation.RangeMetadata.ExclusiveMinimum.get -> bool
+FluentEndpoints.Validation.RangeMetadata.ExclusiveMinimum.init -> void
+FluentEndpoints.Validation.RangeMetadata.Maximum.get -> object?
+FluentEndpoints.Validation.RangeMetadata.Maximum.init -> void
+FluentEndpoints.Validation.RangeMetadata.Minimum.get -> object?
+FluentEndpoints.Validation.RangeMetadata.Minimum.init -> void
+FluentEndpoints.Validation.RangeMetadata.RangeMetadata(object? Minimum, object? Maximum, bool ExclusiveMinimum = false, bool ExclusiveMaximum = false) -> void
+FluentEndpoints.Validation.RequiredMetadata
+FluentEndpoints.Validation.RequiredMetadata.<Clone>$() -> FluentEndpoints.Validation.RequiredMetadata!
+FluentEndpoints.Validation.RequiredMetadata.Equals(FluentEndpoints.Validation.RequiredMetadata? other) -> bool
+FluentEndpoints.Validation.RequiredMetadata.RequiredMetadata() -> void
+FluentEndpoints.Validation.RuleContext<T>
+FluentEndpoints.Validation.RuleContext<T>.AddFailure(string! message, string? errorCode = null, string? path = null) -> void
+FluentEndpoints.Validation.RuleContext<T>.DisplayName.get -> string!
+FluentEndpoints.Validation.RuleContext<T>.GetRequiredKeyedService<TService>(object? serviceKey) -> TService
+FluentEndpoints.Validation.RuleContext<T>.GetRequiredService<TService>() -> TService
+FluentEndpoints.Validation.RuleContext<T>.Instance.get -> T
+FluentEndpoints.Validation.RuleContext<T>.PropertyPath.get -> string!
+FluentEndpoints.Validation.RuleContext<T>.RuleContext() -> void
+FluentEndpoints.Validation.RuleDescription
+FluentEndpoints.Validation.RuleDescription.<Clone>$() -> FluentEndpoints.Validation.RuleDescription!
+FluentEndpoints.Validation.RuleDescription.Deconstruct(out string! Path, out FluentEndpoints.Validation.IRuleMetadata! Metadata, out bool IsCollectionItem) -> void
+FluentEndpoints.Validation.RuleDescription.Equals(FluentEndpoints.Validation.RuleDescription? other) -> bool
+FluentEndpoints.Validation.RuleDescription.IsCollectionItem.get -> bool
+FluentEndpoints.Validation.RuleDescription.IsCollectionItem.init -> void
+FluentEndpoints.Validation.RuleDescription.Metadata.get -> FluentEndpoints.Validation.IRuleMetadata!
+FluentEndpoints.Validation.RuleDescription.Metadata.init -> void
+FluentEndpoints.Validation.RuleDescription.Path.get -> string!
+FluentEndpoints.Validation.RuleDescription.Path.init -> void
+FluentEndpoints.Validation.RuleDescription.RuleDescription(string! Path, FluentEndpoints.Validation.IRuleMetadata! Metadata, bool IsCollectionItem = false) -> void
+FluentEndpoints.Validation.RuleMessage
+FluentEndpoints.Validation.RuleMessage.AppendFormatted(FluentEndpoints.Validation.RuleMessagePlaceholder placeholder) -> void
+FluentEndpoints.Validation.RuleMessage.AppendFormatted(object? value, string? format = null, string? expression = null) -> void
+FluentEndpoints.Validation.RuleMessage.AppendLiteral(string! value) -> void
+FluentEndpoints.Validation.RuleMessage.RuleMessage(int literalLength, int formattedCount) -> void
+FluentEndpoints.Validation.RuleMessageContext
+FluentEndpoints.Validation.RuleMessageContext.PropertyName.get -> FluentEndpoints.Validation.RuleMessagePlaceholder
+FluentEndpoints.Validation.RuleMessageContext.RuleMessageContext() -> void
+FluentEndpoints.Validation.RuleMessagePlaceholder
+FluentEndpoints.Validation.RuleMessagePlaceholder.RuleMessagePlaceholder() -> void
+FluentEndpoints.Validation.ServiceRules
+FluentEndpoints.Validation.ServiceRules.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!)
+FluentEndpoints.Validation.ServiceRules.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!).Must<TService1, TService2, TService3>(System.Func<TProperty, TService1!, TService2!, TService3!, bool>! predicate) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.ServiceRules.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!).Must<TService1, TService2>(System.Func<TProperty, TService1!, TService2!, bool>! predicate) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.ServiceRules.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!).Must<TService>(System.Func<TProperty, TService!, bool>! predicate) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.ServiceRules.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!).MustAsync<TService1, TService2, TService3>(System.Func<TProperty, TService1!, TService2!, TService3!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<bool>>! predicate) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.ServiceRules.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!).MustAsync<TService1, TService2>(System.Func<TProperty, TService1!, TService2!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<bool>>! predicate) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.ServiceRules.extension<T, TProperty>(FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!).MustAsync<TService>(System.Func<TProperty, TService!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<bool>>! predicate) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+FluentEndpoints.Validation.StringRules
+FluentEndpoints.Validation.StringRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!)
+FluentEndpoints.Validation.StringRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).EmailAddress() -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.StringRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).Matches(string! pattern) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.StringRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).Matches(string! pattern, System.Text.RegularExpressions.RegexOptions options) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.StringRules.extension<T>(FluentEndpoints.Validation.IRuleBuilder<T, string!>!).Matches(System.Text.RegularExpressions.Regex! regex) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+FluentEndpoints.Validation.Testing.ValidationAssertionException
+FluentEndpoints.Validation.Testing.ValidationAssertionException.ValidationAssertionException(string! message) -> void
+FluentEndpoints.Validation.Testing.ValidationResultAssertions
+FluentEndpoints.Validation.Testing.ValidationResultAssertions.extension(FluentEndpoints.Validation.ValidationResult!)
+FluentEndpoints.Validation.Testing.ValidationResultAssertions.extension(FluentEndpoints.Validation.ValidationResult!).ShouldHaveError(string! path, string? errorCode = null) -> void
+FluentEndpoints.Validation.Testing.ValidationResultAssertions.extension(FluentEndpoints.Validation.ValidationResult!).ShouldNotHaveErrorFor(string! path) -> void
+FluentEndpoints.Validation.ValidationError
+FluentEndpoints.Validation.ValidationError.<Clone>$() -> FluentEndpoints.Validation.ValidationError!
+FluentEndpoints.Validation.ValidationError.Deconstruct(out string! Path, out string! Message, out string? ErrorCode) -> void
+FluentEndpoints.Validation.ValidationError.Equals(FluentEndpoints.Validation.ValidationError? other) -> bool
+FluentEndpoints.Validation.ValidationError.ErrorCode.get -> string?
+FluentEndpoints.Validation.ValidationError.ErrorCode.init -> void
+FluentEndpoints.Validation.ValidationError.Message.get -> string!
+FluentEndpoints.Validation.ValidationError.Message.init -> void
+FluentEndpoints.Validation.ValidationError.Path.get -> string!
+FluentEndpoints.Validation.ValidationError.Path.init -> void
+FluentEndpoints.Validation.ValidationError.ValidationError(string! Path, string! Message, string? ErrorCode = null) -> void
+FluentEndpoints.Validation.ValidationLimits
+FluentEndpoints.Validation.ValidationLimits.MaxDepth.get -> int
+FluentEndpoints.Validation.ValidationLimits.MaxDepth.init -> void
+FluentEndpoints.Validation.ValidationLimits.MaxErrors.get -> int
+FluentEndpoints.Validation.ValidationLimits.MaxErrors.init -> void
+FluentEndpoints.Validation.ValidationLimits.MaxObjects.get -> int
+FluentEndpoints.Validation.ValidationLimits.MaxObjects.init -> void
+FluentEndpoints.Validation.ValidationLimits.ValidationLimits() -> void
+FluentEndpoints.Validation.ValidationResult
+FluentEndpoints.Validation.ValidationResult.Errors.get -> System.Collections.Generic.IReadOnlyList<FluentEndpoints.Validation.ValidationError!>!
+FluentEndpoints.Validation.ValidationResult.IsValid.get -> bool
+FluentEndpoints.Validation.ValidationResult.ToDictionary() -> System.Collections.Generic.Dictionary<string!, string![]!>!
+FluentEndpoints.Validation.ValidationResult.ValidationResult(System.Collections.Generic.IEnumerable<FluentEndpoints.Validation.ValidationError!>! errors) -> void
+FluentEndpoints.Validation.Validator<T>
+FluentEndpoints.Validation.Validator<T>.Describe() -> System.Collections.Generic.IReadOnlyList<FluentEndpoints.Validation.RuleDescription!>!
+FluentEndpoints.Validation.Validator<T>.Include(FluentEndpoints.Validation.IValidator<T>! validator) -> void
+FluentEndpoints.Validation.Validator<T>.Include<TValidator>() -> void
+FluentEndpoints.Validation.Validator<T>.RuleFor<TProperty>(System.Func<T, TProperty?>! selector, string? expression = null) -> FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.Validator<T>.RuleFor<TProperty>(System.Func<T, TProperty?>! selector, string? expression = null) -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+FluentEndpoints.Validation.Validator<T>.RuleForEach<TItem>(System.Func<T, System.Collections.Generic.IEnumerable<TItem?>?>! selector, string? expression = null) -> FluentEndpoints.Validation.ICollectionRuleBuilder<T, TItem>!
+FluentEndpoints.Validation.Validator<T>.RuleForEach<TItem>(System.Func<T, System.Collections.Generic.IEnumerable<TItem?>?>! selector, string? expression = null) -> FluentEndpoints.Validation.INullableCollectionRuleBuilder<T, TItem>!
+FluentEndpoints.Validation.Validator<T>.ValidateAsync(T instance, System.IServiceProvider? services, FluentEndpoints.Validation.ValidationLimits! limits, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<FluentEndpoints.Validation.ValidationResult!>
+FluentEndpoints.Validation.Validator<T>.ValidateAsync(T instance, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<FluentEndpoints.Validation.ValidationResult!>
+FluentEndpoints.Validation.Validator<T>.Validator() -> void
+FluentEndpoints.Validation.Validator<T>.When(System.Func<T, bool>! condition) -> FluentEndpoints.Validation.IValidationRules<T>!
+FluentEndpoints.Validation.Validator<T>.When(System.Func<T, bool>! condition, System.Action<FluentEndpoints.Validation.IValidationRules<T>!>! rules) -> FluentEndpoints.Validation.IConditionBuilder<T>!
+FluentEndpoints.Validation.Validator<T>.WhenAsync(System.Func<T, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<bool>>! condition) -> FluentEndpoints.Validation.IValidationRules<T>!
+FluentEndpoints.Validation.Validator<T>.WhenAsync<TService>(System.Func<T, TService!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<bool>>! condition) -> FluentEndpoints.Validation.IValidationRules<T>!
+FluentEndpoints.Validation.Validator<T>.WhenAsync<TService1, TService2>(System.Func<T, TService1!, TService2!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<bool>>! condition) -> FluentEndpoints.Validation.IValidationRules<T>!
+FluentEndpoints.Validation.Validator<T>.WhenAsync<TService1, TService2, TService3>(System.Func<T, TService1!, TService2!, TService3!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<bool>>! condition) -> FluentEndpoints.Validation.IValidationRules<T>!
+FluentEndpoints.Validation.Validator<T>.WhenValid() -> FluentEndpoints.Validation.IValidationRules<T>!
+FluentEndpoints.Validation.Validator<T>.WhenValid(System.Action<FluentEndpoints.Validation.IValidationRules<T>!>! rules) -> void
+FluentEndpoints.Validation.Validator<T>.WithServices(System.IServiceProvider! services) -> FluentEndpoints.Validation.IValidator<T>!
+Microsoft.Extensions.DependencyInjection.ValidatorServiceCollectionExtensions
+Microsoft.Extensions.DependencyInjection.ValidatorServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!)
+Microsoft.Extensions.DependencyInjection.ValidatorServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddValidator<T, TValidator>() -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+override FluentEndpoints.Validation.FormatMetadata.Equals(object? obj) -> bool
+override FluentEndpoints.Validation.FormatMetadata.GetHashCode() -> int
+override FluentEndpoints.Validation.FormatMetadata.ToString() -> string!
+override FluentEndpoints.Validation.LengthMetadata.Equals(object? obj) -> bool
+override FluentEndpoints.Validation.LengthMetadata.GetHashCode() -> int
+override FluentEndpoints.Validation.LengthMetadata.ToString() -> string!
+override FluentEndpoints.Validation.PatternMetadata.Equals(object? obj) -> bool
+override FluentEndpoints.Validation.PatternMetadata.GetHashCode() -> int
+override FluentEndpoints.Validation.PatternMetadata.ToString() -> string!
+override FluentEndpoints.Validation.RangeMetadata.Equals(object? obj) -> bool
+override FluentEndpoints.Validation.RangeMetadata.GetHashCode() -> int
+override FluentEndpoints.Validation.RangeMetadata.ToString() -> string!
+override FluentEndpoints.Validation.RequiredMetadata.Equals(object? obj) -> bool
+override FluentEndpoints.Validation.RequiredMetadata.GetHashCode() -> int
+override FluentEndpoints.Validation.RequiredMetadata.ToString() -> string!
+override FluentEndpoints.Validation.RuleDescription.Equals(object? obj) -> bool
+override FluentEndpoints.Validation.RuleDescription.GetHashCode() -> int
+override FluentEndpoints.Validation.RuleDescription.ToString() -> string!
+override FluentEndpoints.Validation.ValidationError.Equals(object? obj) -> bool
+override FluentEndpoints.Validation.ValidationError.GetHashCode() -> int
+override FluentEndpoints.Validation.ValidationError.ToString() -> string!
+static FluentEndpoints.Validation.ChainOptions.StopOnFirstFailure<T, TProperty>(this FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>! rule) -> FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>!
+static FluentEndpoints.Validation.ChainOptions.StopOnFirstFailure<T, TProperty>(this FluentEndpoints.Validation.IRuleBuilder<T, TProperty>! rule) -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+static FluentEndpoints.Validation.ChainOptions.StopOnFirstFailure<T, TProperty>(this FluentEndpoints.Validation.IRuleOptions<T, TProperty>! rule) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+static FluentEndpoints.Validation.ChainOptions.WithName<T, TProperty>(this FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>! rule, System.Func<T, string!>! displayName) -> FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>!
+static FluentEndpoints.Validation.ChainOptions.WithName<T, TProperty>(this FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>! rule, string! displayName) -> FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>!
+static FluentEndpoints.Validation.ChainOptions.WithName<T, TProperty>(this FluentEndpoints.Validation.IRuleBuilder<T, TProperty>! rule, System.Func<T, string!>! displayName) -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+static FluentEndpoints.Validation.ChainOptions.WithName<T, TProperty>(this FluentEndpoints.Validation.IRuleBuilder<T, TProperty>! rule, string! displayName) -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+static FluentEndpoints.Validation.ChainOptions.WithName<T, TProperty>(this FluentEndpoints.Validation.IRuleOptions<T, TProperty>! rule, System.Func<T, string!>! displayName) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+static FluentEndpoints.Validation.ChainOptions.WithName<T, TProperty>(this FluentEndpoints.Validation.IRuleOptions<T, TProperty>! rule, string! displayName) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+static FluentEndpoints.Validation.NullableComparisonRules.ExclusiveBetween<T, TStruct>(this FluentEndpoints.Validation.IRuleBuilder<T, TStruct>! rule, System.Func<T, TStruct?>! fromSelector, System.Func<T, TStruct?>! toSelector, string? fromExpression = null, string? toExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TStruct>!
+static FluentEndpoints.Validation.ComparisonRules.ExclusiveBetween<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, System.Func<T, TValue?>! fromSelector, System.Func<T, TValue?>! toSelector, string? fromExpression = null, string? toExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.ComparisonRules.ExclusiveBetween<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, TValue from, TValue to) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.StringComparisonRules.ExclusiveBetween<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, System.Func<T, string?>! fromSelector, System.Func<T, string?>! toSelector, string? fromExpression = null, string? toExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.StringComparisonRules.ExclusiveBetween<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, string! from, string! to) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.NullableComparisonRules.GreaterThan<T, TStruct>(this FluentEndpoints.Validation.IRuleBuilder<T, TStruct>! rule, System.Func<T, TStruct?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TStruct>!
+static FluentEndpoints.Validation.ComparisonRules.GreaterThan<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, System.Func<T, TValue?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.ComparisonRules.GreaterThan<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, TValue limit) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.StringComparisonRules.GreaterThan<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, System.Func<T, string?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.StringComparisonRules.GreaterThan<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, string! limit) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.NullableComparisonRules.GreaterThanOrEqualTo<T, TStruct>(this FluentEndpoints.Validation.IRuleBuilder<T, TStruct>! rule, System.Func<T, TStruct?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TStruct>!
+static FluentEndpoints.Validation.ComparisonRules.GreaterThanOrEqualTo<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, System.Func<T, TValue?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.ComparisonRules.GreaterThanOrEqualTo<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, TValue limit) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.StringComparisonRules.GreaterThanOrEqualTo<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, System.Func<T, string?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.StringComparisonRules.GreaterThanOrEqualTo<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, string! limit) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.NullableComparisonRules.InclusiveBetween<T, TStruct>(this FluentEndpoints.Validation.IRuleBuilder<T, TStruct>! rule, System.Func<T, TStruct?>! fromSelector, System.Func<T, TStruct?>! toSelector, string? fromExpression = null, string? toExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TStruct>!
+static FluentEndpoints.Validation.ComparisonRules.InclusiveBetween<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, System.Func<T, TValue?>! fromSelector, System.Func<T, TValue?>! toSelector, string? fromExpression = null, string? toExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.ComparisonRules.InclusiveBetween<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, TValue from, TValue to) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.StringComparisonRules.InclusiveBetween<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, System.Func<T, string?>! fromSelector, System.Func<T, string?>! toSelector, string? fromExpression = null, string? toExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.StringComparisonRules.InclusiveBetween<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, string! from, string! to) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.NullableComparisonRules.LessThan<T, TStruct>(this FluentEndpoints.Validation.IRuleBuilder<T, TStruct>! rule, System.Func<T, TStruct?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TStruct>!
+static FluentEndpoints.Validation.ComparisonRules.LessThan<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, System.Func<T, TValue?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.ComparisonRules.LessThan<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, TValue limit) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.StringComparisonRules.LessThan<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, System.Func<T, string?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.StringComparisonRules.LessThan<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, string! limit) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.NullableComparisonRules.LessThanOrEqualTo<T, TStruct>(this FluentEndpoints.Validation.IRuleBuilder<T, TStruct>! rule, System.Func<T, TStruct?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TStruct>!
+static FluentEndpoints.Validation.ComparisonRules.LessThanOrEqualTo<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, System.Func<T, TValue?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.ComparisonRules.LessThanOrEqualTo<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, TValue limit) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.StringComparisonRules.LessThanOrEqualTo<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, System.Func<T, string?>! other, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.StringComparisonRules.LessThanOrEqualTo<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, string! limit) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.EnumRules.IsEnumName<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, System.Type! enumType, bool ignoreCase = false) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.EnumRules.IsInEnum<T, TEnum>(this FluentEndpoints.Validation.IRuleBuilder<T, TEnum>! rule) -> FluentEndpoints.Validation.IRuleOptions<T, TEnum>!
+static FluentEndpoints.Validation.NullableEqualityRules.Equal<T, TStruct>(this FluentEndpoints.Validation.IRuleBuilder<T, TStruct>! rule, System.Func<T, TStruct?>! other, System.Collections.Generic.IEqualityComparer<TStruct>? comparer = null, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TStruct>!
+static FluentEndpoints.Validation.EqualityRules.Equal<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, System.Func<T, TValue?>! other, System.Collections.Generic.IEqualityComparer<TValue>? comparer = null, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.EqualityRules.Equal<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, TValue value) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.EqualityRules.Equal<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, TValue value, System.Collections.Generic.IEqualityComparer<TValue>? comparer) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.NullableEqualityRules.NotEqual<T, TStruct>(this FluentEndpoints.Validation.IRuleBuilder<T, TStruct>! rule, System.Func<T, TStruct?>! other, System.Collections.Generic.IEqualityComparer<TStruct>? comparer = null, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TStruct>!
+static FluentEndpoints.Validation.EqualityRules.NotEqual<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, System.Func<T, TValue?>! other, System.Collections.Generic.IEqualityComparer<TValue>? comparer = null, string? otherExpression = null) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.EqualityRules.NotEqual<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, TValue value) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.EqualityRules.NotEqual<T, TValue>(this FluentEndpoints.Validation.IRuleBuilder<T, TValue>! rule, TValue value, System.Collections.Generic.IEqualityComparer<TValue>? comparer) -> FluentEndpoints.Validation.IRuleOptions<T, TValue>!
+static FluentEndpoints.Validation.FormatMetadata.operator !=(FluentEndpoints.Validation.FormatMetadata? left, FluentEndpoints.Validation.FormatMetadata? right) -> bool
+static FluentEndpoints.Validation.FormatMetadata.operator ==(FluentEndpoints.Validation.FormatMetadata? left, FluentEndpoints.Validation.FormatMetadata? right) -> bool
+static FluentEndpoints.Validation.LengthMetadata.operator !=(FluentEndpoints.Validation.LengthMetadata? left, FluentEndpoints.Validation.LengthMetadata? right) -> bool
+static FluentEndpoints.Validation.LengthMetadata.operator ==(FluentEndpoints.Validation.LengthMetadata? left, FluentEndpoints.Validation.LengthMetadata? right) -> bool
+static FluentEndpoints.Validation.LengthRules.Length<T, TItem>(this FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Generic.IEnumerable<TItem>!>! rule, int min, int max) -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Generic.IEnumerable<TItem>!>!
+static FluentEndpoints.Validation.LengthRules.Length<T, TItem>(this FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Immutable.ImmutableArray<TItem>>! rule, int min, int max) -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Immutable.ImmutableArray<TItem>>!
+static FluentEndpoints.Validation.LengthRules.Length<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, int min, int max) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.LengthRules.MaxLength<T, TItem>(this FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Generic.IEnumerable<TItem>!>! rule, int max) -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Generic.IEnumerable<TItem>!>!
+static FluentEndpoints.Validation.LengthRules.MaxLength<T, TItem>(this FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Immutable.ImmutableArray<TItem>>! rule, int max) -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Immutable.ImmutableArray<TItem>>!
+static FluentEndpoints.Validation.LengthRules.MaxLength<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, int max) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.LengthRules.MinLength<T, TItem>(this FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Generic.IEnumerable<TItem>!>! rule, int min) -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Generic.IEnumerable<TItem>!>!
+static FluentEndpoints.Validation.LengthRules.MinLength<T, TItem>(this FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Immutable.ImmutableArray<TItem>>! rule, int min) -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Immutable.ImmutableArray<TItem>>!
+static FluentEndpoints.Validation.LengthRules.MinLength<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, int min) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.NestedRules.ChildRules<T, TProperty>(this FluentEndpoints.Validation.IRuleBuilder<T, TProperty>! rule, System.Action<FluentEndpoints.Validation.IValidationRules<TProperty>!>! rules) -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+static FluentEndpoints.Validation.NestedRules.SetDerivedValidator<T, TProperty, TDerived>(this FluentEndpoints.Validation.IRuleBuilder<T, TProperty>! rule, FluentEndpoints.Validation.IValidator<TDerived>! validator) -> FluentEndpoints.Validation.IRuleBuilder<T, TProperty>!
+static FluentEndpoints.Validation.NumberRules.PrecisionScale<T>(this FluentEndpoints.Validation.IRuleBuilder<T, decimal>! rule, int precision, int scale, bool ignoreTrailingZeros = false) -> FluentEndpoints.Validation.IRuleOptions<T, decimal>!
+static FluentEndpoints.Validation.PatternMetadata.operator !=(FluentEndpoints.Validation.PatternMetadata? left, FluentEndpoints.Validation.PatternMetadata? right) -> bool
+static FluentEndpoints.Validation.PatternMetadata.operator ==(FluentEndpoints.Validation.PatternMetadata? left, FluentEndpoints.Validation.PatternMetadata? right) -> bool
+static FluentEndpoints.Validation.PresenceRules.Empty<T, TItem>(this FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Generic.IEnumerable<TItem>!>! rule) -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Generic.IEnumerable<TItem>!>!
+static FluentEndpoints.Validation.PresenceRules.Empty<T, TItem>(this FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Immutable.ImmutableArray<TItem>>! rule) -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Immutable.ImmutableArray<TItem>>!
+static FluentEndpoints.Validation.PresenceRules.Empty<T, TProperty>(this FluentEndpoints.Validation.IRuleBuilder<T, TProperty>! rule) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+static FluentEndpoints.Validation.PresenceRules.Empty<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.PresenceRules.NotEmpty<T, TItem>(this FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Generic.IEnumerable<TItem>!>! rule) -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Generic.IEnumerable<TItem>!>!
+static FluentEndpoints.Validation.PresenceRules.NotEmpty<T, TItem>(this FluentEndpoints.Validation.IRuleBuilder<T, System.Collections.Immutable.ImmutableArray<TItem>>! rule) -> FluentEndpoints.Validation.IRuleOptions<T, System.Collections.Immutable.ImmutableArray<TItem>>!
+static FluentEndpoints.Validation.PresenceRules.NotEmpty<T, TProperty>(this FluentEndpoints.Validation.IRuleBuilder<T, TProperty>! rule) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+static FluentEndpoints.Validation.PresenceRules.NotEmpty<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.PresenceRules.NotNull<T, TProperty>(this FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>! rule) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+static FluentEndpoints.Validation.PresenceRules.NotNull<T, TProperty>(this FluentEndpoints.Validation.IRuleBuilder<T, TProperty!>! rule) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty!>!
+static FluentEndpoints.Validation.PresenceRules.Null<T, TProperty>(this FluentEndpoints.Validation.INullableRuleBuilder<T, TProperty>! rule) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+static FluentEndpoints.Validation.PresenceRules.Null<T, TProperty>(this FluentEndpoints.Validation.IRuleBuilder<T, TProperty!>! rule) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty!>!
+static FluentEndpoints.Validation.RangeMetadata.operator !=(FluentEndpoints.Validation.RangeMetadata? left, FluentEndpoints.Validation.RangeMetadata? right) -> bool
+static FluentEndpoints.Validation.RangeMetadata.operator ==(FluentEndpoints.Validation.RangeMetadata? left, FluentEndpoints.Validation.RangeMetadata? right) -> bool
+static FluentEndpoints.Validation.RequiredMetadata.operator !=(FluentEndpoints.Validation.RequiredMetadata? left, FluentEndpoints.Validation.RequiredMetadata? right) -> bool
+static FluentEndpoints.Validation.RequiredMetadata.operator ==(FluentEndpoints.Validation.RequiredMetadata? left, FluentEndpoints.Validation.RequiredMetadata? right) -> bool
+static FluentEndpoints.Validation.RuleDescription.operator !=(FluentEndpoints.Validation.RuleDescription? left, FluentEndpoints.Validation.RuleDescription? right) -> bool
+static FluentEndpoints.Validation.RuleDescription.operator ==(FluentEndpoints.Validation.RuleDescription? left, FluentEndpoints.Validation.RuleDescription? right) -> bool
+static FluentEndpoints.Validation.ServiceRules.Must<T, TProperty, TService1, TService2, TService3>(this FluentEndpoints.Validation.IRuleBuilder<T, TProperty>! rule, System.Func<TProperty, TService1!, TService2!, TService3!, bool>! predicate) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+static FluentEndpoints.Validation.ServiceRules.Must<T, TProperty, TService1, TService2>(this FluentEndpoints.Validation.IRuleBuilder<T, TProperty>! rule, System.Func<TProperty, TService1!, TService2!, bool>! predicate) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+static FluentEndpoints.Validation.ServiceRules.Must<T, TProperty, TService>(this FluentEndpoints.Validation.IRuleBuilder<T, TProperty>! rule, System.Func<TProperty, TService!, bool>! predicate) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+static FluentEndpoints.Validation.ServiceRules.MustAsync<T, TProperty, TService1, TService2, TService3>(this FluentEndpoints.Validation.IRuleBuilder<T, TProperty>! rule, System.Func<TProperty, TService1!, TService2!, TService3!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<bool>>! predicate) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+static FluentEndpoints.Validation.ServiceRules.MustAsync<T, TProperty, TService1, TService2>(this FluentEndpoints.Validation.IRuleBuilder<T, TProperty>! rule, System.Func<TProperty, TService1!, TService2!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<bool>>! predicate) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+static FluentEndpoints.Validation.ServiceRules.MustAsync<T, TProperty, TService>(this FluentEndpoints.Validation.IRuleBuilder<T, TProperty>! rule, System.Func<TProperty, TService!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<bool>>! predicate) -> FluentEndpoints.Validation.IRuleOptions<T, TProperty>!
+static FluentEndpoints.Validation.StringRules.EmailAddress<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.StringRules.Matches<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, string! pattern) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.StringRules.Matches<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, string! pattern, System.Text.RegularExpressions.RegexOptions options) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.StringRules.Matches<T>(this FluentEndpoints.Validation.IRuleBuilder<T, string!>! rule, System.Text.RegularExpressions.Regex! regex) -> FluentEndpoints.Validation.IRuleOptions<T, string!>!
+static FluentEndpoints.Validation.Testing.ValidationResultAssertions.ShouldHaveError(this FluentEndpoints.Validation.ValidationResult! result, string! path, string? errorCode = null) -> void
+static FluentEndpoints.Validation.Testing.ValidationResultAssertions.ShouldNotHaveErrorFor(this FluentEndpoints.Validation.ValidationResult! result, string! path) -> void
+static FluentEndpoints.Validation.ValidationError.operator !=(FluentEndpoints.Validation.ValidationError? left, FluentEndpoints.Validation.ValidationError? right) -> bool
+static FluentEndpoints.Validation.ValidationError.operator ==(FluentEndpoints.Validation.ValidationError? left, FluentEndpoints.Validation.ValidationError? right) -> bool
+static FluentEndpoints.Validation.ValidationResult.Success.get -> FluentEndpoints.Validation.ValidationResult!
+static Microsoft.Extensions.DependencyInjection.ValidatorServiceCollectionExtensions.AddValidator<T, TValidator>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

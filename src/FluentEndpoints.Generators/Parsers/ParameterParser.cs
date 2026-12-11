@@ -433,9 +433,7 @@ internal static class ParameterParser
             double d when double.IsInfinity(d) => d > 0 ? "double.PositiveInfinity" : "double.NegativeInfinity",
             double d when d == 0 && 1 / d < 0 => "-0D",
             double => $"{literal}D",
-            decimal d when d == 0
-                && decimal.GetBits(d)[3] < 0
-                && parameter.Type.SpecialType == SpecialType.System_Decimal
+            decimal d when d == 0 && decimal.GetBits(d)[3] < 0
                 => "-" + SymbolDisplay.FormatPrimitive(
                     decimal.Negate(d),
                     quoteStrings: true,

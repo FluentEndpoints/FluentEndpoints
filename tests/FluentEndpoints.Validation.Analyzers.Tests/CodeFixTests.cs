@@ -221,7 +221,10 @@ public class CodeFixTests
             new AnalyzerDiagnosticProvider(),
             TestContext.Current.CancellationToken);
 
-        var action = await s_provider.GetFixAllProvider().ShouldNotBeNull().GetFixAsync(context);
+        var action = await s_provider
+            .GetFixAllProvider()
+            .ShouldNotBeNull()
+            .GetFixAsync(context);
 
         var changed = await ChangedDocumentAsync(action.ShouldNotBeNull(), document);
         (await changed.GetTextAsync(TestContext.Current.CancellationToken))
@@ -248,7 +251,10 @@ public class CodeFixTests
             new AnalyzerDiagnosticProvider(copies: 2),
             TestContext.Current.CancellationToken);
 
-        var action = await s_provider.GetFixAllProvider().ShouldNotBeNull().GetFixAsync(context);
+        var action = await s_provider
+            .GetFixAllProvider()
+            .ShouldNotBeNull()
+            .GetFixAsync(context);
 
         var changed = await ChangedDocumentAsync(action.ShouldNotBeNull(), document);
         (await changed.GetTextAsync(TestContext.Current.CancellationToken))

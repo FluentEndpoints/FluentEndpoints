@@ -53,7 +53,10 @@ internal static class CodeFixRunner
             provider.FixableDiagnosticIds,
             new AnalyzerDiagnosticProvider(),
             TestContext.Current.CancellationToken);
-        var action = await provider.GetFixAllProvider().ShouldNotBeNull().GetFixAsync(context);
+        var action = await provider
+            .GetFixAllProvider()
+            .ShouldNotBeNull()
+            .GetFixAsync(context);
         var operations = await action.ShouldNotBeNull().GetOperationsAsync(TestContext.Current.CancellationToken);
         var changed = operations
             .OfType<ApplyChangesOperation>()

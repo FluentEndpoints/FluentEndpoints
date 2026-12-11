@@ -292,6 +292,26 @@ public class SelectorAnalyzerTests
     }
 
     [Fact]
+    public async Task A_Compilation_Without_The_Validation_Library_Has_No_Diagnostics()
+    {
+        var diagnostics = await AnalyzerRunner.RunWithoutValidationAsync("""
+            using System;
+            using System.Runtime.CompilerServices;
+
+            public sealed class Other
+            {
+                public void RuleFor(Func<int, int> selector, [CallerArgumentExpression("selector")] string? text = null)
+                {
+                }
+
+                public void Use() => RuleFor(x => x.GetHashCode(), "text");
+            }
+            """);
+
+        diagnostics.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Hand_Written_AppendFormatted_Reports_No_Selector_Diagnostic()
     {
         var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Header + """

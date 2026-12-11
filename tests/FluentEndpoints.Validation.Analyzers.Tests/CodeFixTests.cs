@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using FluentEndpoints.Validation.Analyzers.CodeFixes;
 using FluentEndpoints.Validation.Analyzers.Tests.Helpers;
 using Microsoft.CodeAnalysis;
@@ -11,6 +12,8 @@ namespace FluentEndpoints.Validation.Analyzers.Tests;
 
 public class CodeFixTests
 {
+    private static readonly RemoveExpressionArgumentCodeFixProvider s_provider = new();
+
     [Theory]
     [InlineData("""RuleFor(x => x.Name, "Name");""", "RuleFor(x => x.Name);")]
     [InlineData("""RuleFor(x => x.Name, expression: "Name");""", "RuleFor(x => x.Name);")]
@@ -149,6 +152,53 @@ public class CodeFixTests
         actions.ShouldBeEmpty();
     }
 
+    [Fact]
+    public async Task Fix_All_Removes_Every_Explicit_Expression_In_The_Document()
+    {
+        using var workspace = new AdhocWorkspace();
+        var (document, actions, _) = await RegisterAsync(
+            workspace,
+            TestSources.Validator(
+                """
+                RuleFor(x => x.End, "One").NotEqual(0);
+                RuleFor(x => x.Start).InclusiveBetween(x => x.End, x => x.Max, "Two");
+                RuleFor(x => x.Max).GreaterThan(x => x.Start, "Three");
+                """,
+                "Booking"),
+            "\"One\"");
+        var context = new FixAllContext(
+            document,
+            s_provider,
+            FixAllScope.Document,
+            actions.Single().EquivalenceKey,
+            s_provider.FixableDiagnosticIds,
+            new AnalyzerDiagnosticProvider(),
+            TestContext.Current.CancellationToken);
+
+        var action = await s_provider.GetFixAllProvider().ShouldNotBeNull().GetFixAsync(context);
+
+        var operations = await action
+            .ShouldNotBeNull()
+            .GetOperationsAsync(TestContext.Current.CancellationToken);
+        var changed = operations
+            .OfType<ApplyChangesOperation>()
+            .Single()
+            .ChangedSolution
+            .GetDocument(document.Id)
+            .ShouldNotBeNull();
+        (await changed.GetTextAsync(TestContext.Current.CancellationToken))
+            .ToString()
+            .ShouldBe(TestSources.Validator(
+                """
+                RuleFor(x => x.End).NotEqual(0);
+                RuleFor(x => x.Start).InclusiveBetween(x => x.End, x => x.Max);
+                RuleFor(x => x.Max).GreaterThan(x => x.Start);
+                """,
+                "Booking"));
+        (await AnalyzerDiagnosticsAsync(changed.Project, TestContext.Current.CancellationToken))
+            .ShouldBeEmpty();
+    }
+
     private static async Task<string> FixAsync(string source, string? argument = null)
     {
         using var workspace = new AdhocWorkspace();
@@ -183,7 +233,26 @@ public class CodeFixTests
         string source,
         string? argument = null)
     {
-        var document = workspace
+        var document = CreateDocument(workspace, source);
+
+        var diagnostics = await AnalyzerDiagnosticsAsync(document.Project, TestContext.Current.CancellationToken);
+        var explicitExpressions = diagnostics
+            .Where(candidate => s_provider.FixableDiagnosticIds.Contains(candidate.Id))
+            .ToList();
+        var diagnostic = explicitExpressions.Single(
+            candidate => argument is null || TestSources.TextOf(candidate) == argument);
+        var actions = new List<CodeAction>();
+        await s_provider.RegisterCodeFixesAsync(new CodeFixContext(
+            document,
+            diagnostic,
+            (action, _) => actions.Add(action),
+            TestContext.Current.CancellationToken));
+
+        return (document, actions, explicitExpressions.Count);
+    }
+
+    private static Document CreateDocument(AdhocWorkspace workspace, string source)
+        => workspace
             .AddProject(
                 ProjectInfo
                     .Create(ProjectId.CreateNewId(), VersionStamp.Create(), "TestApp", "TestApp", LanguageNames.CSharp)
@@ -194,21 +263,39 @@ public class CodeFixTests
                     .WithMetadataReferences(AnalyzerRunner.References))
             .AddDocument("Validator.cs", source);
 
-        var compilation = (await document.Project.GetCompilationAsync(TestContext.Current.CancellationToken))!;
-        var explicitExpressions = (await compilation
-            .WithAnalyzers(AnalyzerRunner.CreateAnalyzers())
-            .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken))
-            .Where(candidate => candidate.Id == "FE1002")
-            .ToList();
-        var diagnostic = explicitExpressions.Single(
-            candidate => argument is null || TestSources.TextOf(candidate) == argument);
-        var actions = new List<CodeAction>();
-        await new RemoveExpressionArgumentCodeFixProvider().RegisterCodeFixesAsync(new CodeFixContext(
-            document,
-            diagnostic,
-            (action, _) => actions.Add(action),
-            TestContext.Current.CancellationToken));
+    private static async Task<ImmutableArray<Diagnostic>> AnalyzerDiagnosticsAsync(
+        Project project,
+        CancellationToken cancellationToken)
+    {
+        var compilation = await project.GetCompilationAsync(cancellationToken);
 
-        return (document, actions, explicitExpressions.Count);
+        return await compilation
+            .ShouldNotBeNull()
+            .WithAnalyzers(AnalyzerRunner.CreateAnalyzers())
+            .GetAnalyzerDiagnosticsAsync(cancellationToken);
+    }
+
+    private sealed class AnalyzerDiagnosticProvider : FixAllContext.DiagnosticProvider
+    {
+        public override async Task<IEnumerable<Diagnostic>> GetAllDiagnosticsAsync(
+            Project project,
+            CancellationToken cancellationToken)
+            => await AnalyzerDiagnosticsAsync(project, cancellationToken);
+
+        public override async Task<IEnumerable<Diagnostic>> GetProjectDiagnosticsAsync(
+            Project project,
+            CancellationToken cancellationToken)
+            => (await AnalyzerDiagnosticsAsync(project, cancellationToken))
+                .Where(diagnostic => !diagnostic.Location.IsInSource);
+
+        public override async Task<IEnumerable<Diagnostic>> GetDocumentDiagnosticsAsync(
+            Document document,
+            CancellationToken cancellationToken)
+        {
+            var tree = await document.GetSyntaxTreeAsync(cancellationToken);
+
+            return (await AnalyzerDiagnosticsAsync(document.Project, cancellationToken))
+                .Where(diagnostic => diagnostic.Location.SourceTree == tree);
+        }
     }
 }

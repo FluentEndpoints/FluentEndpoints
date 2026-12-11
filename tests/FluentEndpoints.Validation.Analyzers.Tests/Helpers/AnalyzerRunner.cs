@@ -15,12 +15,22 @@ internal static class AnalyzerRunner
             .Select(path => MetadataReference.CreateFromFile(path)),
     ];
 
-    public static async Task<IReadOnlyList<Diagnostic>> RunAsync(string source)
+    public static Task<IReadOnlyList<Diagnostic>> RunAsync(string source) => RunAsync(source, References);
+
+    public static Task<IReadOnlyList<Diagnostic>> RunWithoutValidationAsync(string source)
+        => RunAsync(
+            source,
+            [
+                .. References.Where(reference =>
+                    Path.GetFileName(reference.Display) != "FluentEndpoints.Validation.dll"),
+            ]);
+
+    private static async Task<IReadOnlyList<Diagnostic>> RunAsync(string source, MetadataReference[] references)
     {
         var compilation = CSharpCompilation.Create(
             "AnalyzerTests",
             [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.CSharp14))],
-            References,
+            references,
             new CSharpCompilationOptions(
                 OutputKind.DynamicallyLinkedLibrary,
                 nullableContextOptions: NullableContextOptions.Enable));

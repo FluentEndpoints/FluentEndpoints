@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\FluentEndpoints\FluentEndpoints.csproj" />
+    <ProjectReference Include="..\..\src\FluentEndpoints.Validation\FluentEndpoints.Validation.csproj" />
+    <ProjectReference
+      Include="..\..\src\FluentEndpoints.Generators\FluentEndpoints.Generators.csproj"
+      OutputItemType="Analyzer"
+      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\Sampler.cs" Link="Sampler.cs" />
+    <Compile Include="..\..\tests\FluentEndpoints.Tests\Harness\RdfEndpointBuilder.cs" Link="RdfEndpointBuilder.cs" />
+  </ItemGroup>
+
+</Project>

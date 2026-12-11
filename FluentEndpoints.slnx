@@ -1,0 +1,42 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitattributes" />
+    <File Path=".github/workflows/build.yml" />
+    <File Path=".github/workflows/publish.yml" />
+    <File Path="global.json" />
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="LICENSE" />
+    <File Path="nuget.config" />
+    <File Path="eng/package-smoke.sh" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/FluentEndpoints.Benchmarks/FluentEndpoints.Benchmarks.csproj" />
+    <Project Path="benchmarks/FluentEndpoints.Benchmarks.Runner/FluentEndpoints.Benchmarks.Runner.csproj" />
+    <Project Path="benchmarks/FluentEndpoints.Generators.Benchmarks/FluentEndpoints.Generators.Benchmarks.csproj" />
+    <Project Path="benchmarks/FluentEndpoints.Validation.Benchmarks/FluentEndpoints.Validation.Benchmarks.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Sample.AppHost/Sample.AppHost.csproj" />
+    <Project Path="samples/Sample.HttpService/Sample.HttpService.csproj" />
+    <Project Path="samples/Sample.ServiceDefaults/Sample.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/FluentEndpoints.Generators.CodeFixes/FluentEndpoints.Generators.CodeFixes.csproj" />
+    <Project Path="src/FluentEndpoints.Generators/FluentEndpoints.Generators.csproj" />
+    <Project Path="src/FluentEndpoints.Validation.Analyzers.CodeFixes/FluentEndpoints.Validation.Analyzers.CodeFixes.csproj" />
+    <Project Path="src/FluentEndpoints.Validation.Analyzers/FluentEndpoints.Validation.Analyzers.csproj" />
+    <Project Path="src/FluentEndpoints.Validation/FluentEndpoints.Validation.csproj" />
+    <Project Path="src/FluentEndpoints/FluentEndpoints.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FluentEndpoints.Aot.TestApp/FluentEndpoints.Aot.TestApp.csproj" />
+    <Project Path="tests/FluentEndpoints.Generators.Tests/FluentEndpoints.Generators.Tests.csproj" />
+    <Project Path="tests/Sample.Tests/Sample.Tests.csproj" />
+    <Project Path="tests/FluentEndpoints.Tests/FluentEndpoints.Tests.csproj" />
+    <Project Path="tests/FluentEndpoints.Validation.Analyzers.Tests/FluentEndpoints.Validation.Analyzers.Tests.csproj" />
+    <Project Path="tests/FluentEndpoints.Validation.Tests/FluentEndpoints.Validation.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageDescription>
+      Allocation-light, AOT-safe validators with a fluent rule API, independent of ASP.NET Core.
+    </PackageDescription>
+    <PackageTags>validation;validator;fluent;aot</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference
+      Include="..\FluentEndpoints.Validation.Analyzers\FluentEndpoints.Validation.Analyzers.csproj"
+      ReferenceOutputAssembly="false"
+      OutputItemType="PackagedAnalyzer" />
+    <ProjectReference
+      Include="..\FluentEndpoints.Validation.Analyzers.CodeFixes\FluentEndpoints.Validation.Analyzers.CodeFixes.csproj"
+      ReferenceOutputAssembly="false"
+      OutputItemType="PackagedAnalyzer" />
+  </ItemGroup>
+
+</Project>

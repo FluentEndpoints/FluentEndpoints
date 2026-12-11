@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "FluentEndpoints.Aot.TestApp": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:55750;http://localhost:55751"
+    }
+  }
+}

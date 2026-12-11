@@ -1,0 +1,222 @@
+name: Publish
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PACKAGES: FluentEndpoints FluentEndpoints.Validation
+
+jobs:
+  verify:
+    name: Verify
+    uses: ./.github/workflows/build.yml
+    permissions:
+      actions: read
+      checks: write
+      contents: read
+
+  pack:
+    name: Pack
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    env:
+      SDK: 11.0.1xx
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+        with:
+          dotnet-version: ${{ env.SDK }}
+
+      - name: Check SDK Band
+        run: |
+          version=$(dotnet --version)
+          echo "dotnet $version from $(command -v dotnet)"
+          [[ $version == "${SDK%%x*}"* ]] || { echo "::error::dotnet $version is outside the $SDK band"; exit 1; }
+
+      - name: Read Version
+        id: version
+        run: |
+          version=$(dotnet msbuild src/FluentEndpoints -getProperty:Version)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check Tag
+        if: github.event_name == 'push'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [[ $GITHUB_REF_NAME != "v$VERSION" ]]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match version $VERSION"
+            exit 1
+          fi
+
+      - &check-release
+        name: Check Release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QUERY: |
+            query($owner: String!, $name: String!, $tag: String!) {
+              repository(owner: $owner, name: $name) { release(tagName: $tag) { id } }
+            }
+        run: |
+          if ! exists=$(gh api graphql \
+            -f query="$QUERY" \
+            -f owner="$GITHUB_REPOSITORY_OWNER" \
+            -f name="${GITHUB_REPOSITORY#*/}" \
+            -f tag="$GITHUB_REF_NAME" \
+            --jq '.data.repository.release != null'); then
+            echo "::error::cannot look up the release for $GITHUB_REF_NAME"
+            exit 1
+          fi
+          if [[ $exists != false ]]; then
+            echo "::error::a release for $GITHUB_REF_NAME already exists"
+            exit 1
+          fi
+
+      - name: Check nuget.org
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          for id in $PACKAGES; do
+            url=https://api.nuget.org/v3-flatcontainer/${id,,}/index.json
+            if ! response=$(curl -sS --retry 3 --connect-timeout 10 --max-time 30 -w '\n%{http_code}' "$url"); then
+              echo "::error::cannot read $url"
+              exit 1
+            fi
+            status=${response##*$'\n'}
+            case $status in
+              404) listed=false ;;
+              200) listed=$(jq --arg v "${VERSION,,}" 'any(.versions[]; . == $v)' <<< "${response%$'\n'*}") ;;
+              *) echo "::error::$url answered $status"; exit 1 ;;
+            esac
+            if [[ $listed != false ]]; then
+              echo "::error::$id $VERSION is already on nuget.org"
+              exit 1
+            fi
+            echo "$id $VERSION is not on nuget.org yet"
+          done
+
+      - name: Pack
+        run: |
+          for project in $PACKAGES; do
+            dotnet pack "src/$project" -c Release -o packages -warnaserror
+          done
+
+      - name: Upload Packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: packages
+          path: packages
+          if-no-files-found: error
+
+  publish:
+    name: Publish
+    needs: pack
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: nuget
+    permissions:
+      id-token: write
+    env:
+      SOURCE: https://api.nuget.org/v3/index.json
+      VERSION: ${{ needs.pack.outputs.version }}
+
+    steps:
+      - name: Download Packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: packages
+          path: packages
+
+      - name: Compare with nuget.org
+        id: compare
+        run: |
+          push=()
+          for id in $PACKAGES; do
+            package=packages/$id.$VERSION.nupkg
+            url=https://api.nuget.org/v3-flatcontainer/${id,,}/${VERSION,,}/${id,,}.${VERSION,,}.nupkg
+            if ! status=$(curl -sS --retry 3 --connect-timeout 10 --max-time 120 \
+              -o "$RUNNER_TEMP/$id.nupkg" -w '%{http_code}' "$url"); then
+              echo "::error::cannot read $url"
+              exit 1
+            fi
+            case $status in
+              404) push+=("$package") ;;
+              200)
+                mkdir -p "$RUNNER_TEMP/packed" "$RUNNER_TEMP/published"
+                unzip -q "$package" -d "$RUNNER_TEMP/packed/$id"
+                unzip -q "$RUNNER_TEMP/$id.nupkg" -x .signature.p7s -d "$RUNNER_TEMP/published/$id"
+                if ! diff -r "$RUNNER_TEMP/packed/$id" "$RUNNER_TEMP/published/$id"; then
+                  echo "::error::nuget.org has a different $id $VERSION"
+                  exit 1
+                fi
+                echo "$id $VERSION is already on nuget.org with the files this run packed"
+                ;;
+              *) echo "::error::$url answered $status"; exit 1 ;;
+            esac
+          done
+          echo "push=${push[*]}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 11.0.1xx
+
+      - name: NuGet Login
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          PUSH: ${{ steps.compare.outputs.push }}
+        run: |
+          for package in $PUSH; do
+            dotnet nuget push "$package" --no-symbols --source "$SOURCE"
+          done
+          dotnet nuget push "packages/*.snupkg" --skip-duplicate --source "$SOURCE"
+
+  release:
+    name: Release
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - *check-release
+
+      - name: Download Packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: packages
+          path: packages
+
+      - name: Create Release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60
+        with:
+          files: packages/*
+          generate_release_notes: true
+          overwrite_files: false
+          prerelease: ${{ contains(github.ref_name, '-') }}

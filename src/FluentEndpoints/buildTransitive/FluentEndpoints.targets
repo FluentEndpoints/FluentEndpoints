@@ -1,0 +1,18 @@
+<Project>
+
+  <Target Name="_FluentEndpointsRemoveGenerator"
+          AfterTargets="ResolvePackageDependenciesForBuild;ResolveNuGetPackageAssets">
+    <PropertyGroup>
+      <_FluentEndpointsDirectReference
+        Condition="'@(PackageReference->WithMetadataValue('Identity', 'FluentEndpoints'))' != ''">true</_FluentEndpointsDirectReference>
+      <_FluentEndpointsGenerator
+        Condition="'$(EnableFluentEndpointsGenerator)' == 'true'
+                   or ('$(EnableFluentEndpointsGenerator)' != 'false'
+                       and '$(_FluentEndpointsDirectReference)' == 'true')">true</_FluentEndpointsGenerator>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(_FluentEndpointsGenerator)' != 'true'">
+      <Analyzer Remove="@(Analyzer->WithMetadataValue('NuGetPackageId', 'FluentEndpoints'))" />
+    </ItemGroup>
+  </Target>
+
+</Project>

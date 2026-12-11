@@ -1,0 +1,42 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageDescription>
+      Source-generated, AOT-friendly endpoints for ASP.NET Core: one class per endpoint with a typed Handle method.
+    </PackageDescription>
+    <PackageTags>endpoints;minimal-api;aspnetcore;http</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference
+      Include="..\FluentEndpoints.Generators\FluentEndpoints.Generators.csproj"
+      ReferenceOutputAssembly="false"
+      OutputItemType="PackagedAnalyzer" />
+    <ProjectReference
+      Include="..\FluentEndpoints.Generators.CodeFixes\FluentEndpoints.Generators.CodeFixes.csproj"
+      ReferenceOutputAssembly="false"
+      OutputItemType="PackagedAnalyzer" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None
+      Update="buildTransitive\FluentEndpoints.targets"
+      Pack="true"
+      PackagePath="buildTransitive/FluentEndpoints.targets" />
+  </ItemGroup>
+
+</Project>

@@ -93,6 +93,35 @@ public class RuleOptionsTests
     }
 
     [Fact]
+    public async Task WithName_Can_Come_Before_The_Rules()
+    {
+        var validator = new TestValidator<Person>(v =>
+            v.RuleFor(x => x.Name)
+                .WithName("Full name")
+                .Must(_ => false));
+
+        var result = await validator.ValidateAsync(new Person("Bob"), CancellationToken);
+
+        result.Errors.ShouldBe([new ValidationError("Name", "'Full name' is invalid.")]);
+    }
+
+    [Fact]
+    public async Task WithName_Factory_Can_Come_Before_The_Rules()
+    {
+        var validator = new TestValidator<Payment>(v =>
+            v.RuleFor(x => x.Amount)
+                .WithName(x => x.Currency)
+                .GreaterThan(0));
+
+        var result = await validator.ValidateAsync(new Payment(0, "EUR"), CancellationToken);
+
+        result.Errors.ShouldBe(
+        [
+            new ValidationError("Amount", "'EUR' must be greater than 0.", "GreaterThan"),
+        ]);
+    }
+
+    [Fact]
     public async Task Rule_Options_Can_Follow_WithName()
     {
         var validator = new TestValidator<Person>(v =>

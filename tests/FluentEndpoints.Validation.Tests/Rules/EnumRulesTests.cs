@@ -94,6 +94,34 @@ public class EnumRulesTests
     }
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(257)]
+    public async Task IsInEnum_Accepts_Combinations_Of_Declared_Flags_In_A_Two_Byte_Enum(ushort modes)
+    {
+        var validator = new TestValidator<Account>(v => v.RuleFor(x => x.Modes).IsInEnum());
+
+        var result = await validator.ValidateAsync(Account.Valid with { Modes = (Modes)modes }, CancellationToken);
+
+        result.ShouldBeSameAs(ValidationResult.Success);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(258)]
+    public async Task IsInEnum_Rejects_Undeclared_Flag_Bits_In_A_Two_Byte_Enum(ushort modes)
+    {
+        var validator = new TestValidator<Account>(v => v.RuleFor(x => x.Modes).IsInEnum());
+
+        var result = await validator.ValidateAsync(Account.Valid with { Modes = (Modes)modes }, CancellationToken);
+
+        result.Errors.ShouldBe(
+        [
+            new ValidationError("Modes", "'Modes' must be a defined Modes value.", "IsInEnum"),
+        ]);
+    }
+
+    [Theory]
     [InlineData(long.MinValue)]
     [InlineData(1L)]
     public async Task IsInEnum_On_A_Signed_Enum_Accepts_Declared_Values(long signed)
@@ -214,13 +242,26 @@ public class EnumRulesTests
         Write = 2,
     }
 
+    [Flags]
+    private enum Modes : ushort
+    {
+        None = 0,
+        A = 1,
+        B = 256,
+    }
+
     private enum Signed : long
     {
         Min = long.MinValue,
         One = 1,
     }
 
-    private sealed record Account(Status Status, Status? Previous, Permissions Permissions, Signed Signed)
+    private sealed record Account(
+        Status Status,
+        Status? Previous,
+        Permissions Permissions,
+        Signed Signed,
+        Modes Modes = Modes.A)
     {
         public static Account Valid { get; } = new(Status.Active, null, Permissions.Read, Signed.One);
     }

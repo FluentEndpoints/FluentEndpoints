@@ -436,7 +436,10 @@ internal static class ParameterParser
             decimal d when d == 0
                 && decimal.GetBits(d)[3] < 0
                 && parameter.Type.SpecialType == SpecialType.System_Decimal
-                => $"-{literal}M",
+                => "-" + SymbolDisplay.FormatPrimitive(
+                    decimal.Negate(d),
+                    quoteStrings: true,
+                    useHexadecimalNumbers: false) + "M",
             decimal => $"{literal}M",
             _ => literal,
         };

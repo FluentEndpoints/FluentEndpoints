@@ -142,6 +142,7 @@ public sealed class ValidatorAnalyzer : DiagnosticAnalyzer
                         var location = invocation.Expression switch
                         {
                             MemberAccessExpressionSyntax access => access.Name.GetLocation(),
+                            MemberBindingExpressionSyntax binding => binding.Name.GetLocation(),
                             _ => invocation.GetLocation(),
                         };
 

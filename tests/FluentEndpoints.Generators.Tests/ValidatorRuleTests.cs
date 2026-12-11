@@ -127,11 +127,11 @@ public class ValidatorRuleTests
     }
 
     [Fact]
-    public async Task AddValidation_Through_A_Conditional_Access_Is_Reported_On_The_Whole_Call()
+    public async Task AddValidation_Through_A_Conditional_Access_Is_Reported_On_The_Name()
     {
         var run = await Run("Note note", "builder.MapPut(\"/subject\")?.AddValidation<Clock>()");
 
-        GeneratorRunner.Reported(run).ShouldBe([("FE0010", ".AddValidation<Clock>()", Unfit("Clock"))]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0010", "AddValidation<Clock>", Unfit("Clock"))]);
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 

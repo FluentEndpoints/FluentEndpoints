@@ -1,8 +1,10 @@
+using System.IO.Pipelines;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using FluentEndpoints.Generated;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
@@ -128,6 +130,26 @@ public class RequestErrorsTests
     }
 
     [Fact]
+    public async Task Fallback_Stops_At_The_First_Flush_When_The_Client_Has_Gone()
+    {
+        var pipe = new Pipe();
+        var writer = new CountingPipeWriter(pipe.Writer);
+        var context = CreateContext(new JsonOptions(), int.MaxValue);
+        context.Features.Set<IHttpResponseBodyFeature>(new PipeBodyFeature(writer));
+        await pipe.Reader.CompleteAsync();
+        var entries = Enumerable
+            .Range(0, 10_000)
+            .Select(i => ($"key{i}", $"message {i}", (string?)$"code{i}"))
+            .ToArray();
+
+        var written = await Write(context, entries);
+
+        written.ShouldBeTrue();
+        context.Response.StatusCode.ShouldBe(StatusCodes.Status400BadRequest);
+        writer.Flushes.ShouldBe(1);
+    }
+
+    [Fact]
     public async Task Fallback_Swallows_A_Client_Abort()
     {
         var context = CreateContext(new JsonOptions(), int.MaxValue);
@@ -236,5 +258,48 @@ public class RequestErrorsTests
             Flushes++;
             return base.FlushAsync(cancellationToken);
         }
+    }
+
+    private sealed class CountingPipeWriter(PipeWriter inner) : PipeWriter
+    {
+        public int Flushes { get; private set; }
+
+        public override void Advance(int bytes) => inner.Advance(bytes);
+
+        public override Memory<byte> GetMemory(int sizeHint = 0) => inner.GetMemory(sizeHint);
+
+        public override Span<byte> GetSpan(int sizeHint = 0) => inner.GetSpan(sizeHint);
+
+        public override void CancelPendingFlush() => inner.CancelPendingFlush();
+
+        public override void Complete(Exception? exception = null) => inner.Complete(exception);
+
+        public override ValueTask<FlushResult> FlushAsync(CancellationToken cancellationToken = default)
+        {
+            Flushes++;
+            return inner.FlushAsync(cancellationToken);
+        }
+    }
+
+    private sealed class PipeBodyFeature(PipeWriter writer) : IHttpResponseBodyFeature
+    {
+        public Stream Stream => writer.AsStream();
+
+        public PipeWriter Writer => writer;
+
+        public void DisableBuffering()
+        {
+        }
+
+        public Task StartAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public Task SendFileAsync(
+            string path,
+            long offset,
+            long? count,
+            CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
+
+        public Task CompleteAsync() => Task.CompletedTask;
     }
 }

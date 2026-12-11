@@ -24,6 +24,29 @@ public class MappingTests(EndpointApps apps)
         exchange.Rdf.ShouldBe(new(HttpStatusCode.OK, "text/plain; charset=utf-8", "pong"));
     }
 
+    [Theory]
+    [InlineData("DELETE", "deleted")]
+    [InlineData("PATCH", "patched")]
+    public async Task Delete_And_Patch_Endpoints_Answer_Like_Rdf(string method, string body)
+    {
+        var exchange = await apps.SendAsync(() => new(new(method), "/mapping/item"));
+
+        exchange.ShouldMatch(HttpStatusCode.OK);
+        exchange.Rdf.ShouldBe(new(HttpStatusCode.OK, "text/plain; charset=utf-8", body));
+    }
+
+    [Theory]
+    [InlineData(nameof(DeleteItem), "DELETE")]
+    [InlineData(nameof(PatchItem), "PATCH")]
+    public void Delete_And_Patch_Endpoints_Carry_Their_Http_Method(string endpoint, string method)
+    {
+        var generated = apps.Generated.Endpoint(endpoint).Metadata.GetMetadata<IHttpMethodMetadata>();
+        var rdf = apps.Rdf.Endpoint(endpoint).Metadata.GetMetadata<IHttpMethodMetadata>();
+
+        generated.ShouldNotBeNull().HttpMethods.ShouldBe([method]);
+        rdf.ShouldNotBeNull().HttpMethods.ShouldBe([method]);
+    }
+
     [Fact]
     public async Task Record_Endpoint_Serves_Requests()
     {

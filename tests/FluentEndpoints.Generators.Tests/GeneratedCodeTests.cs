@@ -508,7 +508,7 @@ public class GeneratedCodeTests
                 "DtoAsync", "DtoValue", "Elements", "ExplicitAndArray", "ExplicitItem", "FormAndArray", "GetBody",
                 "GroupedFiles", "GroupedFilter", "GroupedGenerics", "GroupedJsonBag", "GroupedList", "GroupedMisc",
                 "GroupedNames", "GroupedOverridden", "GroupedSearch", "GroupedSpecial", "GroupedTagsGet",
-                "GroupedTagsPost", "GroupedUpdate",
+                "GroupedTagsPost", "GroupedUpdate", "FloatDefaults", "InferredArray", "MetadataValues", "PagedList",
                 "ListBody", "LocalNames", "MaybeCounted", "MixedSpecials", "NamedValues", "Nested", "Nothing",
                 "NothingAsync", "NothingValue", "NullableBoxBody", "NullableCrateBody", "NullablePairBody",
                 "NullableText", "NullableValues", "NullDto", "NullDtoTask", "NullResult", "NullResultTask", "NullTask",

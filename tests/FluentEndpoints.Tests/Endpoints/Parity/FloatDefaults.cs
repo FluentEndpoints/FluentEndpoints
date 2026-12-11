@@ -27,5 +27,6 @@ sealed class FloatDefaults : IEndpoint
             CultureInfo.InvariantCulture,
             $"{ratio:R} {nan:R} {up:R} {down:R} {dnan:R} {dup:R} {ddown:R} {zero:R} {double.IsNegative(zero)} "
             + $"{fzero:R} {float.IsNegative(fzero)} {money} {decimal.IsNegative(money)} "
-            + $"{maybe} {decimal.IsNegative(maybe!.Value)} {scaled} {decimal.IsNegative(scaled!.Value)}");
+            + $"{maybe} {decimal.IsNegative(maybe.GetValueOrDefault())} {scaled} "
+            + $"{decimal.IsNegative(scaled.GetValueOrDefault())}");
 }

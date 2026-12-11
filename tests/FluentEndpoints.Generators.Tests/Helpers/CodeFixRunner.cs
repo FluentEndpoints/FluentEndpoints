@@ -32,17 +32,52 @@ internal static class CodeFixRunner
             .OfType<ApplyChangesOperation>()
             .Single()
             .ChangedSolution
-            .GetDocument(document.Id)!;
+            .GetDocument(document.Id)
+            .ShouldNotBeNull();
 
-        var compilation = (await changed.Project.GetCompilationAsync(TestContext.Current.CancellationToken))!;
+        return await VerifiedTextAsync(changed, fix.Diagnostic.Id);
+    }
+
+    public static async Task<string> FixAllAsync(CodeFixProvider provider, string source, string title)
+    {
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(workspace, source);
+
+        var fixes = await FixesAsync(provider, document);
+        var fix = fixes.First(candidate => candidate.Action.Title == title);
+        var context = new FixAllContext(
+            document,
+            provider,
+            FixAllScope.Document,
+            fix.Action.EquivalenceKey,
+            provider.FixableDiagnosticIds,
+            new AnalyzerDiagnosticProvider(),
+            TestContext.Current.CancellationToken);
+        var action = await provider
+            .GetFixAllProvider()
+            .ShouldNotBeNull()
+            .GetFixAsync(context);
+        var operations = await action.ShouldNotBeNull().GetOperationsAsync(TestContext.Current.CancellationToken);
+        var changed = operations
+            .OfType<ApplyChangesOperation>()
+            .Single()
+            .ChangedSolution
+            .GetDocument(document.Id)
+            .ShouldNotBeNull();
+
+        return await VerifiedTextAsync(changed, fix.Diagnostic.Id);
+    }
+
+    private static async Task<string> VerifiedTextAsync(Document changed, string diagnosticId)
+    {
+        var compilation = await changed.Project.GetCompilationAsync(TestContext.Current.CancellationToken);
         compilation
+            .ShouldNotBeNull()
             .GetDiagnostics(TestContext.Current.CancellationToken)
             .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
             .ShouldBeEmpty();
-        (await compilation
-            .WithAnalyzers(GeneratorRunner.CreateAnalyzers())
-            .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken))
-            .Where(diagnostic => diagnostic.Id == fix.Diagnostic.Id)
+        (await AnalyzerDiagnosticsAsync(changed.Project, TestContext.Current.CancellationToken))
+            .Where(diagnostic => diagnostic.Id == diagnosticId)
             .ShouldBeEmpty();
         var text = await changed.GetTextAsync(TestContext.Current.CancellationToken);
         SyntaxFactory
@@ -73,10 +108,7 @@ internal static class CodeFixRunner
         CodeFixProvider provider,
         Document document)
     {
-        var compilation = (await document.Project.GetCompilationAsync(TestContext.Current.CancellationToken))!;
-        var diagnostics = await compilation
-            .WithAnalyzers(GeneratorRunner.CreateAnalyzers())
-            .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken);
+        var diagnostics = await AnalyzerDiagnosticsAsync(document.Project, TestContext.Current.CancellationToken);
 
         var fixes = new List<(Diagnostic, CodeAction)>();
         foreach (var diagnostic in diagnostics.Where(candidate => provider.FixableDiagnosticIds.Contains(candidate.Id)))
@@ -89,6 +121,42 @@ internal static class CodeFixRunner
         }
 
         return fixes;
+    }
+
+    private static async Task<ImmutableArray<Diagnostic>> AnalyzerDiagnosticsAsync(
+        Project project,
+        CancellationToken cancellationToken)
+    {
+        var compilation = await project.GetCompilationAsync(cancellationToken);
+
+        return await compilation
+            .ShouldNotBeNull()
+            .WithAnalyzers(GeneratorRunner.CreateAnalyzers())
+            .GetAnalyzerDiagnosticsAsync(cancellationToken);
+    }
+
+    private sealed class AnalyzerDiagnosticProvider : FixAllContext.DiagnosticProvider
+    {
+        public override async Task<IEnumerable<Diagnostic>> GetAllDiagnosticsAsync(
+            Project project,
+            CancellationToken cancellationToken)
+            => await AnalyzerDiagnosticsAsync(project, cancellationToken);
+
+        public override async Task<IEnumerable<Diagnostic>> GetProjectDiagnosticsAsync(
+            Project project,
+            CancellationToken cancellationToken)
+            => (await AnalyzerDiagnosticsAsync(project, cancellationToken))
+                .Where(diagnostic => !diagnostic.Location.IsInSource);
+
+        public override async Task<IEnumerable<Diagnostic>> GetDocumentDiagnosticsAsync(
+            Document document,
+            CancellationToken cancellationToken)
+        {
+            var tree = await document.GetSyntaxTreeAsync(cancellationToken);
+
+            return (await AnalyzerDiagnosticsAsync(document.Project, cancellationToken))
+                .Where(diagnostic => diagnostic.Location.SourceTree == tree);
+        }
     }
 
     private sealed class GeneratorReference : AnalyzerReference

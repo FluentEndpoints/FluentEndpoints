@@ -417,7 +417,7 @@ public class OpenApiTests(EndpointApps apps)
             .ToArray();
 
         paths[..2].ShouldBe(["/plain/first", "/plain/second"]);
-        paths[2..].ShouldBe(["/mapping/ping", "/mapping/tagged"], ignoreOrder: true);
+        paths[2..].ShouldBe(["/mapping/item", "/mapping/ping", "/mapping/tagged"], ignoreOrder: true);
     }
 
     private static void MapDocumented(IEndpointRouteBuilder routes) => routes.MapFluentEndpoints(x => x.Documented);

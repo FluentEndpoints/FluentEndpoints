@@ -5,6 +5,7 @@ using System.Text;
 using FluentEndpoints.Tests.Endpoints.Body;
 using FluentEndpoints.Tests.Endpoints.Faulty.InferredBody;
 using FluentEndpoints.Tests.Endpoints.Faulty.TwoBodies;
+using FluentEndpoints.Tests.Endpoints.Validated;
 using FluentEndpoints.Tests.Harness;
 using FluentEndpoints.Tests.Models;
 using Microsoft.AspNetCore.Http;
@@ -586,6 +587,8 @@ public class BodyTests(EndpointApps apps)
     [InlineData(nameof(ObliviousBody))]
     [InlineData(nameof(ItemWithId))]
     [InlineData(nameof(BodyArray))]
+    [InlineData(nameof(GetGrades))]
+    [InlineData(nameof(PostGrades))]
     public void Body_Metadata_Matches_Rdf(string endpoint)
     {
         var generated = MetadataShape.Of(apps.Generated.Endpoint(endpoint));

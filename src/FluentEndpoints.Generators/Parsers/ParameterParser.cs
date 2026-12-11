@@ -427,9 +427,17 @@ internal static class ParameterParser
                 => $"({valueType.ToCode(SymbolDisplayFormat.FullyQualifiedFormat)})({literal})",
             float f when float.IsNaN(f) => "float.NaN",
             float f when float.IsInfinity(f) => f > 0 ? "float.PositiveInfinity" : "float.NegativeInfinity",
+            float f when f == 0 && 1 / f < 0 => "-0F",
             float => $"{literal}F",
             double d when double.IsNaN(d) => "double.NaN",
             double d when double.IsInfinity(d) => d > 0 ? "double.PositiveInfinity" : "double.NegativeInfinity",
+            double d when d == 0 && 1 / d < 0 => "-0D",
+            double => $"{literal}D",
+            decimal d when d == 0 && decimal.GetBits(d)[3] < 0
+                => "-" + SymbolDisplay.FormatPrimitive(
+                    decimal.Negate(d),
+                    quoteStrings: true,
+                    useHexadecimalNumbers: false) + "M",
             decimal => $"{literal}M",
             _ => literal,
         };

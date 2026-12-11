@@ -1,6 +1,5 @@
 using FluentEndpoints.Generators.Tests.Helpers;
 using Shouldly;
-using static FluentEndpoints.Generators.Tests.Helpers.GeneratorRunner;
 
 namespace FluentEndpoints.Generators.Tests;
 
@@ -14,7 +13,7 @@ public class ValidatorRuleTests
     {
         var run = await Run(parameters, "builder.MapPut(\"/subject\")");
 
-        Reported(run).ShouldBe([("FE0009", "Subject", Ambiguous(type, validators))]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0009", "Subject", Ambiguous(type, validators))]);
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -48,11 +47,11 @@ public class ValidatorRuleTests
             }
             """);
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[RegistrationHintName].ShouldContain(
+        run.Sources[GeneratorRunner.RegistrationHintName].ShouldContain(
             "AddValidator<global::TestApp.Address, global::TestApp.AddressValidator>(services)");
-        run.Sources[RegistrationHintName].ShouldNotContain("CityValidator");
+        run.Sources[GeneratorRunner.RegistrationHintName].ShouldNotContain("CityValidator");
     }
 
     [Fact]
@@ -82,7 +81,7 @@ public class ValidatorRuleTests
             }
             """);
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -91,7 +90,7 @@ public class ValidatorRuleTests
     {
         var run = await Run("Address address", "builder.MapPut(\"/subject\").AddValidation<StrictAddressValidator>()");
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -102,7 +101,8 @@ public class ValidatorRuleTests
             "Address address, [AsParameters] Zone zone",
             "builder.MapPut(\"/subject\").AddValidation<StrictAddressValidator>()");
 
-        Reported(run).ShouldBe([("FE0009", "Subject", Ambiguous("Zone", "StrictZoneValidator, ZoneValidator"))]);
+        GeneratorRunner.Reported(run)
+            .ShouldBe([("FE0009", "Subject", Ambiguous("Zone", "StrictZoneValidator, ZoneValidator"))]);
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -113,7 +113,7 @@ public class ValidatorRuleTests
             "Address address, [AsParameters] Zone zone",
             "builder.MapPut(\"/subject\").DisableValidation()");
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -122,7 +122,26 @@ public class ValidatorRuleTests
     {
         var run = await Run("Note note", "builder.MapPut(\"/subject\").AddValidation<Clock>()");
 
-        Reported(run).ShouldBe([("FE0010", "AddValidation<Clock>", Unfit("Clock"))]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0010", "AddValidation<Clock>", Unfit("Clock"))]);
+        run.CompilationDiagnostics.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task AddValidation_Through_A_Conditional_Access_Is_Reported_On_The_Name()
+    {
+        var run = await Run("Note note", "builder.MapPut(\"/subject\")?.AddValidation<Clock>()");
+
+        GeneratorRunner.Reported(run).ShouldBe([("FE0010", "AddValidation<Clock>", Unfit("Clock"))]);
+        run.CompilationDiagnostics.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task AddValidation_Through_A_Parenthesized_Method_Group_Is_Reported_On_The_Whole_Call()
+    {
+        var run = await Run("Note note", "(builder.MapPut(\"/subject\").AddValidation<Clock>)()");
+
+        GeneratorRunner.Reported(run)
+            .ShouldBe([("FE0010", "(builder.MapPut(\"/subject\").AddValidation<Clock>)()", Unfit("Clock"))]);
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -131,7 +150,8 @@ public class ValidatorRuleTests
     {
         var run = await Run("Note note", "builder.MapPut(\"/subject\").AddValidation<StrictAddressValidator>()");
 
-        Reported(run).ShouldBe([("FE0010", "AddValidation<StrictAddressValidator>", Unfit("StrictAddressValidator"))]);
+        GeneratorRunner.Reported(run)
+            .ShouldBe([("FE0010", "AddValidation<StrictAddressValidator>", Unfit("StrictAddressValidator"))]);
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -140,7 +160,7 @@ public class ValidatorRuleTests
     {
         var run = await Run("Note note", "builder.MapPut(\"/subject\").AddValidation<Missing>()");
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics
             .Select(diagnostic => diagnostic.Id)
             .ShouldBe(["CS0246"]);
@@ -170,7 +190,7 @@ public class ValidatorRuleTests
             }
             """);
 
-        Reported(run).ShouldBe([("FE0010", "AddValidation<NoteValidator>", Unfit("NoteValidator"))]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0010", "AddValidation<NoteValidator>", Unfit("NoteValidator"))]);
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -219,7 +239,7 @@ public class ValidatorRuleTests
             }
             """);
 
-        Reported(run).ShouldBe(
+        GeneratorRunner.Reported(run).ShouldBe(
         [
             ("FE0009", "Subject", Ambiguous("Address", "AddressValidator, StrictAddressValidator")),
             ("FE0009", "Inherited", Ambiguous("Address", "AddressValidator, StrictAddressValidator")),
@@ -260,7 +280,7 @@ public class ValidatorRuleTests
             }
             """);
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -269,7 +289,8 @@ public class ValidatorRuleTests
     {
         var run = await RunGroup("sealed class PaymentValidator : Validator<Payment>;");
 
-        Reported(run).ShouldBe([("FE0015", "request", Skipped("Payment", "PaymentRequest", "PaymentValidator"))]);
+        GeneratorRunner.Reported(run)
+            .ShouldBe([("FE0015", "request", Skipped("Payment", "PaymentRequest", "PaymentValidator"))]);
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -283,7 +304,7 @@ public class ValidatorRuleTests
             sealed class PaymentRequestValidator : Validator<PaymentRequest>;
             """);
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -294,7 +315,7 @@ public class ValidatorRuleTests
             "sealed class PaymentValidator : Validator<Payment>;",
             map: "builder.MapPut(\"/payments\").DisableValidation()");
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -303,7 +324,7 @@ public class ValidatorRuleTests
     {
         var run = await RunGroup("");
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -320,7 +341,7 @@ public class ValidatorRuleTests
             """,
             "[AsParameters] Page page");
 
-        Reported(run).ShouldBe(
+        GeneratorRunner.Reported(run).ShouldBe(
             [
                 ("FE0015", "page", Skipped("Number", "Page", "CountValidator, StrictCountValidator")),
                 ("FE0015", "page", Skipped("Size", "Page", "CountValidator, StrictCountValidator")),
@@ -344,7 +365,7 @@ public class ValidatorRuleTests
             """,
             "[AsParameters] Basket basket");
 
-        Reported(run).ShouldBe([("FE0015", "basket", Skipped("Items", "Basket", "ItemsValidator"))]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0015", "basket", Skipped("Items", "Basket", "ItemsValidator"))]);
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -359,7 +380,7 @@ public class ValidatorRuleTests
             """,
             "[AsParameters] Page page");
 
-        Reported(run).ShouldBe([("FE0015", "page", Skipped("Number", "Page", "NumberValidator"))]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0015", "page", Skipped("Number", "Page", "NumberValidator"))]);
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -374,7 +395,7 @@ public class ValidatorRuleTests
             """,
             "[AsParameters] Box<int> box");
 
-        Reported(run).ShouldBe([("FE0015", "box", Skipped("Content", "Box<int>", "AmountValidator"))]);
+        GeneratorRunner.Reported(run).ShouldBe([("FE0015", "box", Skipped("Content", "Box<int>", "AmountValidator"))]);
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -385,7 +406,7 @@ public class ValidatorRuleTests
             "sealed class PaymentValidator : Validator<Payment>;",
             "[FromBody, AsParameters] PaymentRequest request");
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -400,7 +421,7 @@ public class ValidatorRuleTests
             """,
             "[AsParameters] Caller caller");
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -417,7 +438,7 @@ public class ValidatorRuleTests
             }
             """);
 
-        Reported(run).ShouldBe(
+        GeneratorRunner.Reported(run).ShouldBe(
         [
             (
                 "FE0011",
@@ -466,7 +487,7 @@ public class ValidatorRuleTests
             }
             """);
 
-        Reported(app).ShouldBeEmpty();
+        GeneratorRunner.Reported(app).ShouldBeEmpty();
         app.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -477,7 +498,7 @@ public class ValidatorRuleTests
             "sealed class NullableZoneValidator : Validator<Zone?>;",
             "builder.MapPut(\"/zones\").AddValidation<NullableZoneValidator>()");
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -494,7 +515,7 @@ public class ValidatorRuleTests
             """,
             "builder.MapPut(\"/zones\").AddValidation<NullableZoneValidator>()");
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -516,8 +537,8 @@ public class ValidatorRuleTests
         var settled = await RunApp("builder.MapPut(\"/zones\").AddValidation<Module.ZoneValidator>()");
         var ambiguous = await RunApp("builder.MapPut(\"/zones\")");
 
-        Reported(settled).ShouldBeEmpty();
-        Reported(ambiguous).ShouldBe(
+        GeneratorRunner.Reported(settled).ShouldBeEmpty();
+        GeneratorRunner.Reported(ambiguous).ShouldBe(
         [
             ("FE0009", "Subject", Ambiguous("Zone?", "NullableZoneValidator, StrictNullableZoneValidator")),
         ]);
@@ -563,11 +584,11 @@ public class ValidatorRuleTests
             sealed class ZoneValidator : Validator<Zone>;
             """);
 
-        Reported(ambiguous).ShouldBe(
+        GeneratorRunner.Reported(ambiguous).ShouldBe(
         [
             ("FE0009", "Subject", Ambiguous("Zone?", "NullableZoneValidator, StrictNullableZoneValidator")),
         ]);
-        Reported(unambiguous).ShouldBeEmpty();
+        GeneratorRunner.Reported(unambiguous).ShouldBeEmpty();
         ambiguous.CompilationDiagnostics.ShouldBeEmpty();
         unambiguous.CompilationDiagnostics.ShouldBeEmpty();
     }
@@ -590,7 +611,7 @@ public class ValidatorRuleTests
             sealed class ZoneValidator : Validator<Zone>;
             """);
 
-        Reported(unregistrable).ShouldBe(
+        GeneratorRunner.Reported(unregistrable).ShouldBe(
         [
             (
                 "FE0011",
@@ -599,7 +620,7 @@ public class ValidatorRuleTests
                     + "dependency injection cannot supply its constructor parameter 'maxId'"
             ),
         ]);
-        Reported(unused).ShouldBeEmpty();
+        GeneratorRunner.Reported(unused).ShouldBeEmpty();
         unregistrable.CompilationDiagnostics.ShouldBeEmpty();
         unused.CompilationDiagnostics.ShouldBeEmpty();
     }
@@ -617,7 +638,7 @@ public class ValidatorRuleTests
             sealed class NullableZoneValidator : Validator<Zone?>;
             """);
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -652,14 +673,14 @@ public class ValidatorRuleTests
             file sealed class LocalAddressValidator : Validator<Address>;
             """);
 
-        Reported(run).ShouldBe(
+        GeneratorRunner.Reported(run).ShouldBe(
             [
                 ("FE0011", "SaveAddress", Unregistrable("Rules.HiddenAddressValidator", Inaccessible)),
                 ("FE0011", "SaveAddress", Unregistrable("LocalAddressValidator", Inaccessible)),
             ],
             ignoreOrder: true);
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[RegistrationHintName].ShouldNotContain("Validator");
+        run.Sources[GeneratorRunner.RegistrationHintName].ShouldNotContain("Validator");
     }
 
     [Fact]
@@ -690,7 +711,7 @@ public class ValidatorRuleTests
             }
             """);
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -701,9 +722,9 @@ public class ValidatorRuleTests
     [InlineData("public CityValidator(int maxLength) { }\npublic CityValidator(string city) { }", "maxLength")]
     public async Task Validator_With_An_Argument_For_An_Endpoint_Type_Is_Reported(string constructors, string parameter)
     {
-        var run = await RunCityValidator(constructors);
+        var run = await GeneratorRunner.RunCityValidator(constructors);
 
-        Reported(run).ShouldBe(
+        GeneratorRunner.Reported(run).ShouldBe(
         [
             (
                 "FE0011",
@@ -713,39 +734,39 @@ public class ValidatorRuleTests
                     $"dependency injection cannot supply its constructor parameter '{parameter}'")),
         ]);
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[RegistrationHintName].ShouldNotContain("CityValidator");
+        run.Sources[GeneratorRunner.RegistrationHintName].ShouldNotContain("CityValidator");
     }
 
     [Fact]
     public async Task Validator_Without_A_Public_Constructor_For_An_Endpoint_Type_Is_Reported()
     {
-        var run = await RunCityValidator("private CityValidator() { }");
+        var run = await GeneratorRunner.RunCityValidator("private CityValidator() { }");
 
-        Reported(run).ShouldBe(
+        GeneratorRunner.Reported(run).ShouldBe(
             [("FE0011", "SaveAddress", Unregistrable("CityValidator", "it has no public constructor"))]);
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[RegistrationHintName].ShouldNotContain("CityValidator");
+        run.Sources[GeneratorRunner.RegistrationHintName].ShouldNotContain("CityValidator");
     }
 
     [Fact]
     public async Task Unregistrable_Validator_Is_Not_Reported_When_The_Endpoint_Disables_Validation()
     {
-        var run = await RunCityValidator(
+        var run = await GeneratorRunner.RunCityValidator(
             "public CityValidator(int maxLength) { }",
             "builder.MapPost(\"/addresses\").DisableValidation()");
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
     [Fact]
     public async Task AddValidation_With_An_Unregistrable_Validator_Is_Reported()
     {
-        var run = await RunCityValidator(
+        var run = await GeneratorRunner.RunCityValidator(
             "public CityValidator(int maxLength) { }",
             "builder.MapPost(\"/addresses\").AddValidation<CityValidator>()");
 
-        Reported(run).ShouldBe(
+        GeneratorRunner.Reported(run).ShouldBe(
         [
             (
                 "FE0011",
@@ -796,7 +817,7 @@ public class ValidatorRuleTests
             }
             """);
 
-        Reported(app).ShouldBeEmpty();
+        GeneratorRunner.Reported(app).ShouldBeEmpty();
         app.CompilationDiagnostics.ShouldBeEmpty();
     }
 

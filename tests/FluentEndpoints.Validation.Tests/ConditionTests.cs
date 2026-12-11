@@ -36,6 +36,36 @@ public class ConditionTests
     }
 
     [Theory]
+    [InlineData(true, new[] { "Tags[0]", "Tags[1]", "Tags[2]" })]
+    [InlineData(false, new string[0])]
+    public async Task Item_Rules_Continued_From_A_Chain_Stay_Under_The_Condition(bool check, string[] keys)
+    {
+        var validator = new TestValidator<Address>(v =>
+            v.When(x => x.Check)
+                .RuleFor(x => x.Zip).Must(_ => true)
+                .RuleForEach(x => x.Tags).Must(_ => false));
+
+        var result = await validator.ValidateAsync(new Address("z", check, "PL"), CancellationToken);
+
+        result.Errors.Select(error => error.Path).ShouldBe(keys);
+    }
+
+    [Theory]
+    [InlineData(true, new[] { "Scores[1]", "Tags[0]", "Tags[1]", "Tags[2]" })]
+    [InlineData(false, new string[0])]
+    public async Task Nullable_Item_Rules_Added_Through_A_Condition_Run_Only_When_It_Holds(bool check, string[] keys)
+    {
+        var validator = new TestValidator<Address>(v =>
+            v.When(x => x.Check)
+                .RuleForEach(x => x.Scores).NotNull()
+                .RuleForEach(x => x.Tags).Must(_ => false));
+
+        var result = await validator.ValidateAsync(new Address("z", check, "PL"), CancellationToken);
+
+        result.Errors.Select(error => error.Path).ShouldBe(keys);
+    }
+
+    [Theory]
     [InlineData(true, 2)]
     [InlineData(false, 0)]
     public async Task Chains_Continued_After_A_Rule_Stay_Under_The_Condition(bool check, int errors)
@@ -748,5 +778,7 @@ public class ConditionTests
         public string Country { get; } = country;
 
         public List<string> Tags { get; } = ["a", "b", "c"];
+
+        public List<int?> Scores { get; } = [1, null, 3];
     }
 }

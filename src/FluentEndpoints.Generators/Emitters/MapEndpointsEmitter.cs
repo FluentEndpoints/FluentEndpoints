@@ -28,7 +28,6 @@ internal static class MapEndpointsEmitter
                 using global::System.Collections.Generic;
                 using global::System.Linq;
                 using global::Microsoft.AspNetCore.Builder;
-                using static global::FluentEndpoints.Generated.{{container}};
 
                 internal static class FluentEndpointsEndpointRouteBuilderExtensions
                 {
@@ -42,7 +41,7 @@ internal static class MapEndpointsEmitter
                         EnsureServices(builder);
 
                         var group = builder.MapGroup(string.Empty);
-                        ((IEndpointGroup)_endpoints).Map(group, null);
+                        ((global::FluentEndpoints.Generated.{{container}}.IEndpointGroup)_endpoints).Map(group, null);
                         return group;
                     }
 
@@ -52,7 +51,9 @@ internal static class MapEndpointsEmitter
                     /// </summary>
                     public static IEndpointConventionBuilder MapFluentEndpoints(
                         this IEndpointRouteBuilder builder,
-                        Func<global::FluentEndpoints.Generated.{{container}}.{{tree.ClassName}}, IEndpointGroup> select)
+                        Func<
+                            global::FluentEndpoints.Generated.{{container}}.{{tree.ClassName}},
+                            global::FluentEndpoints.Generated.{{container}}.IEndpointGroup> select)
                     {
                         ArgumentNullException.ThrowIfNull(builder);
                         ArgumentNullException.ThrowIfNull(select);
@@ -64,10 +65,12 @@ internal static class MapEndpointsEmitter
                     }
 
                     /// <summary>This namespace without the selected nested namespaces.</summary>
-                    public static IEndpointGroup Except<TGroup>(
+                    public static global::FluentEndpoints.Generated.{{container}}.IEndpointGroup Except<TGroup>(
                         this TGroup group,
-                        params IEnumerable<Func<TGroup, IEndpointGroup>> select)
-                        where TGroup : IEndpointGroup
+                        params IEnumerable<Func<
+                            TGroup,
+                            global::FluentEndpoints.Generated.{{container}}.IEndpointGroup>> select)
+                        where TGroup : global::FluentEndpoints.Generated.{{container}}.IEndpointGroup
                         => new global::FluentEndpoints.Generated.ExceptGroup(group, select.Select(x => x(group)));
 
                     private static void EnsureServices(IEndpointRouteBuilder builder)
@@ -91,7 +94,6 @@ internal static class MapEndpointsEmitter
                 using global::System.CodeDom.Compiler;
                 using global::System.Collections.Generic;
                 using global::Microsoft.AspNetCore.Routing;
-                using static global::FluentEndpoints.Generated.{{container}};
 
                 internal static partial class {{container}}
                 {
@@ -117,16 +119,16 @@ internal static class MapEndpointsEmitter
                 /// </summary>
                 [GeneratedCode("{{Constants.ToolName}}", "{{Constants.Version}}")]
                 file sealed class ExceptGroup(
-                    IEndpointGroup group,
-                    IEnumerable<IEndpointGroup> excluded)
-                    : IEndpointGroup
+                    {{container}}.IEndpointGroup group,
+                    IEnumerable<{{container}}.IEndpointGroup> excluded)
+                    : {{container}}.IEndpointGroup
                 {
-                    private readonly IEnumerable<IEndpointGroup> _excluded = excluded;
+                    private readonly IEnumerable<{{container}}.IEndpointGroup> _excluded = excluded;
 
-                    public void Map(IEndpointRouteBuilder routes, IReadOnlySet<IEndpointGroup>? excluded)
+                    public void Map(IEndpointRouteBuilder routes, IReadOnlySet<{{container}}.IEndpointGroup>? excluded)
                     {
                         var excludedGroups = excluded is null
-                            ? new HashSet<IEndpointGroup>(_excluded)
+                            ? new HashSet<{{container}}.IEndpointGroup>(_excluded)
                             : [.. _excluded, .. excluded];
 
                         group.Map(routes, excludedGroups);

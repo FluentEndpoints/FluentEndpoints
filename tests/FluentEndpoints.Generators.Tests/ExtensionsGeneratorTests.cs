@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
 using FluentEndpoints.Generators.Tests.Helpers;
 using Shouldly;
-using static FluentEndpoints.Generators.Tests.Helpers.GeneratorRunner;
 
 namespace FluentEndpoints.Generators.Tests;
 
@@ -25,16 +24,17 @@ public class ExtensionsGeneratorTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[RegistrationHintName].ShouldContain(
+        run.Sources[GeneratorRunner.RegistrationHintName].ShouldContain(
             "ServiceCollectionDescriptorExtensions.TryAddTransient<global::TestApp.Endpoints.Ping>(services);");
-        run.Sources[RegistrationHintName].ShouldContain(
+        run.Sources[GeneratorRunner.RegistrationHintName].ShouldContain(
             "global::FluentEndpoints.Generated.RuntimeServices.Add(services);");
-        run.Sources[RegistrationHintName].ShouldNotContain("Microsoft.AspNetCore");
-        run.Sources[RegistrationHintName].ShouldContain(
+        run.Sources[GeneratorRunner.RegistrationHintName].ShouldNotContain("Microsoft.AspNetCore");
+        run.Sources[GeneratorRunner.RegistrationHintName].ShouldContain(
             "using global::Microsoft.Extensions.DependencyInjection.Extensions;",
             Case.Sensitive);
-        Regex.Count(run.Sources[RegistrationHintName], @"(?<!using )global::Microsoft\.Extensions").ShouldBe(0);
-        run.Sources[MappingHintName].ShouldContain("MapFluentEndpoints");
+        Regex.Count(run.Sources[GeneratorRunner.RegistrationHintName], @"(?<!using )global::Microsoft\.Extensions")
+            .ShouldBe(0);
+        run.Sources[GeneratorRunner.MappingHintName].ShouldContain("MapFluentEndpoints");
     }
 
     [Fact]
@@ -55,10 +55,11 @@ public class ExtensionsGeneratorTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[RegistrationHintName].ShouldContain("TryAddTransient<global::TestApp.Endpoints.Ping>(services);");
-        run.Sources[RegistrationHintName].ShouldNotContain("Scoped");
-        Handler(run, "Ping").ShouldContain("GetRequiredService<Endpoint>()");
-        Handler(run, "Ping").ShouldNotContain("new Endpoint()");
+        run.Sources[GeneratorRunner.RegistrationHintName]
+            .ShouldContain("TryAddTransient<global::TestApp.Endpoints.Ping>(services);");
+        run.Sources[GeneratorRunner.RegistrationHintName].ShouldNotContain("Scoped");
+        GeneratorRunner.Handler(run, "Ping").ShouldContain("GetRequiredService<Endpoint>()");
+        GeneratorRunner.Handler(run, "Ping").ShouldNotContain("new Endpoint()");
     }
 
     [Fact]
@@ -80,9 +81,10 @@ public class ExtensionsGeneratorTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[RegistrationHintName].ShouldContain("TryAddTransient<global::TestApp.Endpoints.GetUser>(");
-        run.Sources[RegistrationHintName].ShouldNotContain("Scoped");
-        Handler(run, "GetUser").ShouldContain("GetRequiredService<Endpoint>()");
+        run.Sources[GeneratorRunner.RegistrationHintName]
+            .ShouldContain("TryAddTransient<global::TestApp.Endpoints.GetUser>(");
+        run.Sources[GeneratorRunner.RegistrationHintName].ShouldNotContain("Scoped");
+        GeneratorRunner.Handler(run, "GetUser").ShouldContain("GetRequiredService<Endpoint>()");
     }
 
     [Fact]
@@ -101,14 +103,16 @@ public class ExtensionsGeneratorTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[MappingHintName]
+        run.Sources[GeneratorRunner.MappingHintName]
             .ShouldContain("internal static class FluentEndpointsEndpointRouteBuilderExtensions");
-        run.Sources[MappingHintName]
+        run.Sources[GeneratorRunner.MappingHintName]
             .ShouldContain(
                 "public static IEndpointConventionBuilder MapFluentEndpoints(this IEndpointRouteBuilder builder)");
-        Regex.Count(run.Sources[MappingHintName], Regex.Escape("var group = builder.MapGroup(string.Empty);"))
+        Regex.Count(
+                run.Sources[GeneratorRunner.MappingHintName],
+                Regex.Escape("var group = builder.MapGroup(string.Empty);"))
             .ShouldBe(2);
-        Regex.Count(run.Sources[MappingHintName], "return group;").ShouldBe(2);
+        Regex.Count(run.Sources[GeneratorRunner.MappingHintName], "return group;").ShouldBe(2);
     }
 
     [Fact]
@@ -129,8 +133,8 @@ public class ExtensionsGeneratorTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[MappingHintName].ShouldNotContain("static void Map_");
-        run.Sources[MappingHintName].ShouldNotContain("partial void");
+        run.Sources[GeneratorRunner.MappingHintName].ShouldNotContain("static void Map_");
+        run.Sources[GeneratorRunner.MappingHintName].ShouldNotContain("partial void");
     }
 
     [Fact]
@@ -146,7 +150,9 @@ public class ExtensionsGeneratorTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources.Keys.ShouldBe([RegistrationHintName, MappingHintName, ValidationHintName], ignoreOrder: true);
+        run.Sources.Keys.ShouldBe(
+            [GeneratorRunner.RegistrationHintName, GeneratorRunner.MappingHintName, GeneratorRunner.ValidationHintName],
+            ignoreOrder: true);
     }
 
     [Fact]
@@ -161,7 +167,9 @@ public class ExtensionsGeneratorTests
             }
             """);
 
-        run.Sources.Keys.ShouldBe([RegistrationHintName, MappingHintName], ignoreOrder: true);
+        run.Sources.Keys.ShouldBe(
+            [GeneratorRunner.RegistrationHintName, GeneratorRunner.MappingHintName],
+            ignoreOrder: true);
     }
 
     [Fact]
@@ -227,15 +235,18 @@ public class ExtensionsGeneratorTests
         run.CompilationDiagnostics.ShouldBeEmpty();
         run.Sources.Keys.ShouldBe(
             [
-                RegistrationHintName,
-                MappingHintName,
-                ValidationHintName,
-                EndpointHintName("TestApp.Endpoints.Users.Ping"),
-                EndpointHintName("TestApp.Endpoints.Orders.Ping"),
-                EndpointHintName("TestApp.Endpoints.Orders.Archive+Ping"),
+                GeneratorRunner.RegistrationHintName,
+                GeneratorRunner.MappingHintName,
+                GeneratorRunner.ValidationHintName,
+                GeneratorRunner.EndpointHintName("TestApp.Endpoints.Users.Ping"),
+                GeneratorRunner.EndpointHintName("TestApp.Endpoints.Orders.Ping"),
+                GeneratorRunner.EndpointHintName("TestApp.Endpoints.Orders.Archive+Ping"),
             ],
             ignoreOrder: true);
-        Regex.Count(run.Sources[MappingHintName], $@"\.{ContainerName}\.Map_\w+\(routes\);").ShouldBe(3);
+        Regex.Count(
+                run.Sources[GeneratorRunner.MappingHintName],
+                $@"\.{GeneratorRunner.ContainerName}\.Map_\w+\(routes\);")
+            .ShouldBe(3);
     }
 
     [Fact]
@@ -272,12 +283,12 @@ public class ExtensionsGeneratorTests
         run.CompilationDiagnostics.ShouldBeEmpty();
         run.Sources.Keys.ShouldBe(
             [
-                RegistrationHintName,
-                MappingHintName,
-                ValidationHintName,
+                GeneratorRunner.RegistrationHintName,
+                GeneratorRunner.MappingHintName,
+                GeneratorRunner.ValidationHintName,
                 "TestApp.Endpoints.Ping-3957740a.Endpoint.g.cs",
                 "TestApp.Endpoints.PING-be0e882a.Endpoint.g.cs",
-                EndpointHintName("TestApp.Endpoints.Pong"),
+                GeneratorRunner.EndpointHintName("TestApp.Endpoints.Pong"),
             ],
             ignoreOrder: true);
     }
@@ -356,7 +367,8 @@ public class ExtensionsGeneratorTests
             ("TestApp.Endpoints.Users.Find", "TestApp.Endpoints.Users.Find"),
         })
         {
-            run.Sources[EndpointHintName(endpoint)].ShouldContain($"routes, \"{name}\", HandleMethod", Case.Sensitive);
+            run.Sources[GeneratorRunner.EndpointHintName(endpoint)]
+                .ShouldContain($"routes, \"{name}\", HandleMethod", Case.Sensitive);
         }
     }
 
@@ -418,7 +430,8 @@ public class ExtensionsGeneratorTests
             ("TestApp.Endpoints.Orders.Archive+Ping", "TestApp.Endpoints.Orders.Archive.Ping"),
         })
         {
-            run.Sources[EndpointHintName(endpoint)].ShouldContain($"routes, \"{name}\", HandleMethod", Case.Sensitive);
+            run.Sources[GeneratorRunner.EndpointHintName(endpoint)]
+                .ShouldContain($"routes, \"{name}\", HandleMethod", Case.Sensitive);
         }
     }
 
@@ -460,15 +473,18 @@ public class ExtensionsGeneratorTests
         run.CompilationDiagnostics.ShouldBeEmpty();
         run.Sources.Keys.ShouldBe(
             [
-                RegistrationHintName,
-                MappingHintName,
-                ValidationHintName,
-                EndpointHintName("EndpointRouteBuilder.Extensions"),
-                EndpointHintName("ServiceCollection.Extensions"),
-                EndpointHintName("EndpointValidation"),
+                GeneratorRunner.RegistrationHintName,
+                GeneratorRunner.MappingHintName,
+                GeneratorRunner.ValidationHintName,
+                GeneratorRunner.EndpointHintName("EndpointRouteBuilder.Extensions"),
+                GeneratorRunner.EndpointHintName("ServiceCollection.Extensions"),
+                GeneratorRunner.EndpointHintName("EndpointValidation"),
             ],
             ignoreOrder: true);
-        Regex.Count(run.Sources[MappingHintName], $@"\.{ContainerName}\.Map_\w+\(routes\);").ShouldBe(3);
+        Regex.Count(
+                run.Sources[GeneratorRunner.MappingHintName],
+                $@"\.{GeneratorRunner.ContainerName}\.Map_\w+\(routes\);")
+            .ShouldBe(3);
     }
 
     [Theory]
@@ -558,21 +574,24 @@ public class ExtensionsGeneratorTests
         run.CompilationDiagnostics.ShouldBeEmpty();
         run.Sources.Keys.ShouldBe(
             [
-                RegistrationHintName,
-                MappingHintName,
-                ValidationHintName,
-                EndpointHintName($"{@namespace}.Assembly_TestApp"),
-                EndpointHintName($"{@namespace}.Endpoints"),
-                EndpointHintName($"{@namespace}.EndpointsGroup"),
-                EndpointHintName($"{@namespace}.IEndpointGroup"),
-                EndpointHintName($"{@namespace}.MarkerService"),
-                EndpointHintName($"{@namespace}.EndpointHandler"),
-                EndpointHintName($"{@namespace}.ExceptGroup"),
-                EndpointHintName($"{@namespace}.EndpointValidation"),
-                EndpointHintName($"{@namespace}.ErrorKeys"),
+                GeneratorRunner.RegistrationHintName,
+                GeneratorRunner.MappingHintName,
+                GeneratorRunner.ValidationHintName,
+                GeneratorRunner.EndpointHintName($"{@namespace}.Assembly_TestApp"),
+                GeneratorRunner.EndpointHintName($"{@namespace}.Endpoints"),
+                GeneratorRunner.EndpointHintName($"{@namespace}.EndpointsGroup"),
+                GeneratorRunner.EndpointHintName($"{@namespace}.IEndpointGroup"),
+                GeneratorRunner.EndpointHintName($"{@namespace}.MarkerService"),
+                GeneratorRunner.EndpointHintName($"{@namespace}.EndpointHandler"),
+                GeneratorRunner.EndpointHintName($"{@namespace}.ExceptGroup"),
+                GeneratorRunner.EndpointHintName($"{@namespace}.EndpointValidation"),
+                GeneratorRunner.EndpointHintName($"{@namespace}.ErrorKeys"),
             ],
             ignoreOrder: true);
-        Regex.Count(run.Sources[MappingHintName], $@"\.{ContainerName}\.Map_\w+\(routes\);").ShouldBe(9);
+        Regex.Count(
+                run.Sources[GeneratorRunner.MappingHintName],
+                $@"\.{GeneratorRunner.ContainerName}\.Map_\w+\(routes\);")
+            .ShouldBe(9);
     }
 
     [Fact]
@@ -653,7 +672,7 @@ public class ExtensionsGeneratorTests
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[MappingHintName]
+        run.Sources[GeneratorRunner.MappingHintName]
             .ShouldContain("public Assembly_TestAppGroup Assembly_TestApp { get; } = new();");
     }
 
@@ -800,22 +819,29 @@ public class ExtensionsGeneratorTests
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[MappingHintName].ShouldContain("public UsersGroup Users { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("public UsersGroup2 Users { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("internal sealed class UsersGroup2 : IEndpointGroup");
-        run.Sources[MappingHintName].ShouldContain("public OrdersGroup2 Orders { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("public OrdersGroupGroup OrdersGroup { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("internal sealed class OrdersGroup2 : IEndpointGroup");
-        run.Sources[MappingHintName].ShouldContain("public ItemsGroup2 Items { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("public ItemsGroupGroup ItemsGroup { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("internal sealed class ItemsGroup2 : IEndpointGroup");
-        run.Sources[MappingHintName].ShouldContain("public IEndpointGroup2 IEndpoint { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("internal sealed class IEndpointGroup2 : IEndpointGroup");
-        run.Sources[MappingHintName].ShouldContain("public TaskGroup Task { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("public UriGroup Uri { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("public GroupGroup Group { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("public eventGroup @event { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("public ExceptGroup Except { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName].ShouldContain("public UsersGroup Users { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName].ShouldContain("public UsersGroup2 Users { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName]
+            .ShouldContain("internal sealed class UsersGroup2 : IEndpointGroup");
+        run.Sources[GeneratorRunner.MappingHintName].ShouldContain("public OrdersGroup2 Orders { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName]
+            .ShouldContain("public OrdersGroupGroup OrdersGroup { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName]
+            .ShouldContain("internal sealed class OrdersGroup2 : IEndpointGroup");
+        run.Sources[GeneratorRunner.MappingHintName].ShouldContain("public ItemsGroup2 Items { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName]
+            .ShouldContain("public ItemsGroupGroup ItemsGroup { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName]
+            .ShouldContain("internal sealed class ItemsGroup2 : IEndpointGroup");
+        run.Sources[GeneratorRunner.MappingHintName]
+            .ShouldContain("public IEndpointGroup2 IEndpoint { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName]
+            .ShouldContain("internal sealed class IEndpointGroup2 : IEndpointGroup");
+        run.Sources[GeneratorRunner.MappingHintName].ShouldContain("public TaskGroup Task { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName].ShouldContain("public UriGroup Uri { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName].ShouldContain("public GroupGroup Group { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName].ShouldContain("public eventGroup @event { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName].ShouldContain("public ExceptGroup Except { get; } = new();");
     }
 
     [Fact]
@@ -860,7 +886,7 @@ public class ExtensionsGeneratorTests
             }
             """);
 
-        var mapping = run.Sources[MappingHintName];
+        var mapping = run.Sources[GeneratorRunner.MappingHintName];
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
@@ -923,9 +949,11 @@ public class ExtensionsGeneratorTests
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[MappingHintName].ShouldContain("public UsersGroup3 Users { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("public UsersGroupGroup UsersGroup { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("public UsersGroup2Group UsersGroup2 { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName].ShouldContain("public UsersGroup3 Users { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName]
+            .ShouldContain("public UsersGroupGroup UsersGroup { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName]
+            .ShouldContain("public UsersGroup2Group UsersGroup2 { get; } = new();");
     }
 
     [Fact]
@@ -961,7 +989,7 @@ public class ExtensionsGeneratorTests
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[MappingHintName].ShouldMatch(
+        run.Sources[GeneratorRunner.MappingHintName].ShouldMatch(
             @"internal sealed class UsersGroup : IEndpointGroup\s*\{\s*public UsersGroup2 Users \{ get; \} = new\(\);"
             + @"[\s\S]*?internal sealed class UsersGroup2 : IEndpointGroup\s*\{\s*"
             + @"public UsersGroup3 Users \{ get; \} = new\(\);"
@@ -1314,13 +1342,18 @@ public class ExtensionsGeneratorTests
 
         run.AnalyzerDiagnostics.ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[MappingHintName].ShouldContain("public PublicGroup Public { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("public UsersPublicGroup UsersPublic { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("public eventGroup @event { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("public new ToStringGroup ToString { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("internal sealed class EndpointsGroup2 : IEndpointGroup");
-        run.Sources[MappingHintName].ShouldContain("public EndpointsGroup2 Endpoints { get; } = new();");
-        run.Sources[MappingHintName].ShouldContain("public Endpoints_UsersGroup Endpoints_Users { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName].ShouldContain("public PublicGroup Public { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName]
+            .ShouldContain("public UsersPublicGroup UsersPublic { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName].ShouldContain("public eventGroup @event { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName]
+            .ShouldContain("public new ToStringGroup ToString { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName]
+            .ShouldContain("internal sealed class EndpointsGroup2 : IEndpointGroup");
+        run.Sources[GeneratorRunner.MappingHintName]
+            .ShouldContain("public EndpointsGroup2 Endpoints { get; } = new();");
+        run.Sources[GeneratorRunner.MappingHintName]
+            .ShouldContain("public Endpoints_UsersGroup Endpoints_Users { get; } = new();");
     }
 
     [Fact]
@@ -1352,8 +1385,10 @@ public class ExtensionsGeneratorTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources[MappingHintName].ShouldContain("((IEndpointGroup)this.routes).Map(routes, excluded);");
-        run.Sources[MappingHintName].ShouldContain("((IEndpointGroup)this.excluded).Map(routes, excluded);");
+        run.Sources[GeneratorRunner.MappingHintName]
+            .ShouldContain("((IEndpointGroup)this.routes).Map(routes, excluded);");
+        run.Sources[GeneratorRunner.MappingHintName]
+            .ShouldContain("((IEndpointGroup)this.excluded).Map(routes, excluded);");
     }
 
     [Fact]
@@ -1451,22 +1486,23 @@ public class ExtensionsGeneratorTests
             }
             """);
 
-        Reported(run)
+        GeneratorRunner.Reported(run)
             .Select(diagnostic => diagnostic.Id)
             .ShouldBe(["FE0008"]);
         run.CompilationDiagnostics.ShouldBeEmpty();
         run.Sources.Keys.ShouldBe(
             [
-                RegistrationHintName,
-                MappingHintName,
-                ValidationHintName,
-                EndpointHintName("TestApp.Endpoints.Ping"),
-                EndpointHintName("TestApp.Endpoints.Count"),
+                GeneratorRunner.RegistrationHintName,
+                GeneratorRunner.MappingHintName,
+                GeneratorRunner.ValidationHintName,
+                GeneratorRunner.EndpointHintName("TestApp.Endpoints.Ping"),
+                GeneratorRunner.EndpointHintName("TestApp.Endpoints.Count"),
             ],
             ignoreOrder: true);
-        IsSkipped(run, "TestApp.Endpoints.Count").ShouldBeTrue();
-        run.Sources[RegistrationHintName].ShouldContain("TryAddTransient<global::TestApp.Endpoints.Count>(services);");
-        run.Sources[MappingHintName].ShouldContain("Map_TestApp_Endpoints_Count(routes);");
+        GeneratorRunner.IsSkipped(run, "TestApp.Endpoints.Count").ShouldBeTrue();
+        run.Sources[GeneratorRunner.RegistrationHintName]
+            .ShouldContain("TryAddTransient<global::TestApp.Endpoints.Count>(services);");
+        run.Sources[GeneratorRunner.MappingHintName].ShouldContain("Map_TestApp_Endpoints_Count(routes);");
     }
 
     [Fact]
@@ -1495,8 +1531,8 @@ public class ExtensionsGeneratorTests
             """);
 
         run.CompilationDiagnostics.ShouldBeEmpty();
-        run.Sources.ShouldContainKey(EndpointHintName("TestApp.Endpoints.Ping"));
-        Regex.Count(run.Sources[RegistrationHintName], "TryAddTransient<").ShouldBe(1);
+        run.Sources.ShouldContainKey(GeneratorRunner.EndpointHintName("TestApp.Endpoints.Ping"));
+        Regex.Count(run.Sources[GeneratorRunner.RegistrationHintName], "TryAddTransient<").ShouldBe(1);
     }
 
     [Fact]

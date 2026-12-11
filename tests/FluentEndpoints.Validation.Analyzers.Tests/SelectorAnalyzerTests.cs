@@ -1,7 +1,6 @@
 using System.Globalization;
 using FluentEndpoints.Validation.Analyzers.Tests.Helpers;
 using Shouldly;
-using static FluentEndpoints.Validation.Analyzers.Tests.Helpers.TestSources;
 
 namespace FluentEndpoints.Validation.Analyzers.Tests;
 
@@ -10,7 +9,7 @@ public class SelectorAnalyzerTests
     [Fact]
     public async Task Member_Selectors_Have_No_Diagnostics()
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Validator("""
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Validator("""
             RuleFor(x => x.Name).NotEmpty();
             RuleFor(x => x).Must(p => p.Name.Length > 0);
             RuleFor(static x => x.Name).NotEmpty();
@@ -42,27 +41,27 @@ public class SelectorAnalyzerTests
     [InlineData("RuleFor(x => x.Name).NotEmpty().RuleFor(x => x.Address.City);", "x => x.Address.City")]
     public async Task Other_Selectors_Report_FE1001(string statement, string selector)
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Validator(statement));
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Validator(statement));
 
         var diagnostic = diagnostics.ShouldHaveSingleItem();
         diagnostic.Id.ShouldBe("FE1001");
-        TextOf(diagnostic).ShouldBe(selector);
+        TestSources.TextOf(diagnostic).ShouldBe(selector);
     }
 
     [Fact]
     public async Task Explicit_Expression_Argument_Reports_FE1002()
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Validator("""RuleFor(x => x.Name, "Name");"""));
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Validator("""RuleFor(x => x.Name, "Name");"""));
 
         var diagnostic = diagnostics.ShouldHaveSingleItem();
         diagnostic.Id.ShouldBe("FE1002");
-        TextOf(diagnostic).ShouldBe("\"Name\"");
+        TestSources.TextOf(diagnostic).ShouldBe("\"Name\"");
     }
 
     [Fact]
     public async Task Member_Comparands_Have_No_Diagnostics()
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Validator(
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Validator(
             """
             RuleFor(x => x.End).GreaterThan(x => x.Start).LessThanOrEqualTo(static x => x.Max);
             RuleFor(x => x.End).InclusiveBetween(x => x.Start, (Booking b) => b.Max);
@@ -77,13 +76,13 @@ public class SelectorAnalyzerTests
     [Fact]
     public async Task Nested_Comparand_Is_Reported()
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Validator(
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Validator(
             "RuleFor(x => x.End).GreaterThan(x => x.Period.Start);",
             "Booking"));
 
         var diagnostic = diagnostics.ShouldHaveSingleItem();
         diagnostic.Id.ShouldBe("FE1001");
-        TextOf(diagnostic).ShouldBe("x => x.Period.Start");
+        TestSources.TextOf(diagnostic).ShouldBe("x => x.Period.Start");
     }
 
     [Theory]
@@ -95,11 +94,11 @@ public class SelectorAnalyzerTests
         "max")]
     public async Task Other_Comparands_Report_FE1001(string statement, string comparand)
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Validator(statement, "Booking"));
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Validator(statement, "Booking"));
 
         var diagnostic = diagnostics.ShouldHaveSingleItem();
         diagnostic.Id.ShouldBe("FE1001");
-        TextOf(diagnostic).ShouldBe(comparand);
+        TestSources.TextOf(diagnostic).ShouldBe(comparand);
     }
 
     [Theory]
@@ -112,11 +111,11 @@ public class SelectorAnalyzerTests
     [InlineData("""RuleFor(x => x.End, "End");""", "\"End\"", "expression")]
     public async Task Explicit_Comparand_Expression_Is_Reported(string statement, string argument, string parameter)
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Validator(statement, "Booking"));
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Validator(statement, "Booking"));
 
         var diagnostic = diagnostics.ShouldHaveSingleItem();
         diagnostic.Id.ShouldBe("FE1002");
-        TextOf(diagnostic).ShouldBe(argument);
+        TestSources.TextOf(diagnostic).ShouldBe(argument);
         diagnostic.GetMessage(CultureInfo.InvariantCulture).ShouldBe(
             $"Do not pass the '{parameter}' argument; the compiler supplies the selector's source text");
     }
@@ -124,7 +123,7 @@ public class SelectorAnalyzerTests
     [Fact]
     public async Task Null_And_Default_Bind_The_Equality_Value_Forms()
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Validator(
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Validator(
             """
             RuleFor(x => x.Weight).Equal(default).NotEqual(default);
             RuleFor(x => x.Label).Equal(null).NotEqual(null);
@@ -142,11 +141,11 @@ public class SelectorAnalyzerTests
     public async Task Null_On_An_Object_Binds_The_Equality_Selector_Form(string argument)
     {
         var diagnostics = await AnalyzerRunner.RunAsync(
-            Validator($"RuleFor(x => x.Payload).Equal({argument});", "Parcel"));
+            TestSources.Validator($"RuleFor(x => x.Payload).Equal({argument});", "Parcel"));
 
         var diagnostic = diagnostics.ShouldHaveSingleItem();
         diagnostic.Id.ShouldBe("FE1001");
-        TextOf(diagnostic).ShouldBe(argument);
+        TestSources.TextOf(diagnostic).ShouldBe(argument);
     }
 
     [Theory]
@@ -154,17 +153,18 @@ public class SelectorAnalyzerTests
     [InlineData("NotEqual")]
     public async Task Null_On_A_Nullable_Value_Binds_The_Equality_Selector_Form(string rule)
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Validator($"RuleFor(x => x.Weight).{rule}(null);", "Parcel"));
+        var diagnostics = await AnalyzerRunner.RunAsync(
+            TestSources.Validator($"RuleFor(x => x.Weight).{rule}(null);", "Parcel"));
 
         var diagnostic = diagnostics.ShouldHaveSingleItem();
         diagnostic.Id.ShouldBe("FE1001");
-        TextOf(diagnostic).ShouldBe("null");
+        TestSources.TextOf(diagnostic).ShouldBe("null");
     }
 
     [Fact]
     public async Task Nullable_Value_Member_Selectors_Have_No_Diagnostics()
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Validator(
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Validator(
             """
             RuleFor(x => x.Weight).NotNull().GreaterThan(0);
             RuleForEach(x => x.Scores).NotNull().GreaterThan(0);
@@ -177,13 +177,13 @@ public class SelectorAnalyzerTests
     [Fact]
     public async Task Forwarded_Nullable_Value_Selector_Reports_FE1001()
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Validator(
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Validator(
             "Func<Parcel, int?> selector = x => x.Weight; RuleFor(selector).NotNull();",
             "Parcel"));
 
         var diagnostic = diagnostics.ShouldHaveSingleItem();
         diagnostic.Id.ShouldBe("FE1001");
-        TextOf(diagnostic).ShouldBe("selector");
+        TestSources.TextOf(diagnostic).ShouldBe("selector");
     }
 
     [Theory]
@@ -191,17 +191,17 @@ public class SelectorAnalyzerTests
     [InlineData("""RuleForEach(x => x.Scores, "Scores").NotNull();""", "\"Scores\"")]
     public async Task Explicit_Expression_On_A_Nullable_Value_Member_Reports_FE1002(string statement, string argument)
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Validator(statement, "Parcel"));
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Validator(statement, "Parcel"));
 
         var diagnostic = diagnostics.ShouldHaveSingleItem();
         diagnostic.Id.ShouldBe("FE1002");
-        TextOf(diagnostic).ShouldBe(argument);
+        TestSources.TextOf(diagnostic).ShouldBe(argument);
     }
 
     [Fact]
     public async Task Caller_Argument_Expressions_Outside_The_Library_Are_Ignored()
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Header + """
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Header + """
             public static class PersonRules
             {
                 public static IRuleOptions<Person, string> Matching(
@@ -230,7 +230,7 @@ public class SelectorAnalyzerTests
     [Fact]
     public async Task Typed_Parameters_The_Runtime_Accepts_Have_No_Diagnostics()
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Header + """
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Header + """
             public sealed class CountValidator : Validator<Dictionary<string, int>>
             {
                 public CountValidator() => RuleFor((Dictionary<string, int> d) => d.Count).GreaterThan(0);
@@ -259,7 +259,7 @@ public class SelectorAnalyzerTests
     [Fact]
     public async Task Members_Inherited_Through_A_Constraint_Have_No_Diagnostics()
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Header + """
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Header + """
             public class Named
             {
                 public string Name { get; init; } = "";
@@ -277,7 +277,7 @@ public class SelectorAnalyzerTests
     [Fact]
     public async Task Unrelated_RuleFor_Methods_Are_Ignored()
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Header + """
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Header + """
             public sealed class Other
             {
                 public void RuleFor(Func<int, int> selector)
@@ -294,7 +294,7 @@ public class SelectorAnalyzerTests
     [Fact]
     public async Task Hand_Written_AppendFormatted_Reports_No_Selector_Diagnostic()
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Header + """
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Header + """
             public static class Messages
             {
                 public static void Write(int limit)

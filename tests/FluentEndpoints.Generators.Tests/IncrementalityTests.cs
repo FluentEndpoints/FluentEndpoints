@@ -3,7 +3,6 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 using Shouldly;
-using static FluentEndpoints.Generators.Tests.Helpers.GeneratorRunner;
 
 namespace FluentEndpoints.Generators.Tests;
 
@@ -78,7 +77,7 @@ public class IncrementalityTests
 
         ChangedOutputs(result).ShouldBe(1);
         result.GeneratedSources
-            .Single(source => source.HintName == EndpointHintName("TestApp.Endpoints.Echo"))
+            .Single(source => source.HintName == GeneratorRunner.EndpointHintName("TestApp.Endpoints.Echo"))
             .SourceText
             .ToString()
             .ShouldContain("\"count\"");
@@ -91,7 +90,7 @@ public class IncrementalityTests
 
         ChangedOutputs(result).ShouldBe(2);
         result.GeneratedSources
-            .Single(source => source.HintName == ValidationHintName)
+            .Single(source => source.HintName == GeneratorRunner.ValidationHintName)
             .SourceText
             .ToString()
             .ShouldContain("ValidateAsync<T0, T1>(");
@@ -104,7 +103,7 @@ public class IncrementalityTests
 
         ChangedOutputs(result).ShouldBe(1);
         result.GeneratedSources
-            .Single(source => source.HintName == EndpointHintName("TestApp.Endpoints.Echo"))
+            .Single(source => source.HintName == GeneratorRunner.EndpointHintName("TestApp.Endpoints.Echo"))
             .SourceText
             .ToString()
             .ShouldContain("Endpoint 'TestApp.Endpoints.Echo' was not generated");
@@ -127,12 +126,12 @@ public class IncrementalityTests
 
         ChangedOutputs(result).ShouldBe(2);
         result.GeneratedSources
-            .Single(source => source.HintName == ValidationHintName)
+            .Single(source => source.HintName == GeneratorRunner.ValidationHintName)
             .SourceText
             .ToString()
             .ShouldContain("new(\"Text\", \"t\")");
         result.GeneratedSources
-            .Single(source => source.HintName == EndpointHintName("TestApp.Endpoints.Answer"))
+            .Single(source => source.HintName == GeneratorRunner.EndpointHintName("TestApp.Endpoints.Answer"))
             .SourceText
             .ToString()
             .ShouldContain("ErrorKeys.Json_TestApp_Endpoints_Note");
@@ -148,7 +147,7 @@ public class IncrementalityTests
 
         ChangedOutputs(result).ShouldBe(1);
         result.GeneratedSources
-            .Single(source => source.HintName == ValidationHintName)
+            .Single(source => source.HintName == GeneratorRunner.ValidationHintName)
             .SourceText
             .ToString()
             .ShouldContain("new(\"Size\", \"s\")");
@@ -249,7 +248,8 @@ public class IncrementalityTests
             .Single();
 
         ChangedOutputs(result).ShouldBe(3);
-        result.GeneratedSources.ShouldContain(source => source.HintName == EndpointHintName("TestApp.Endpoints.Extra"));
+        result.GeneratedSources.ShouldContain(
+            source => source.HintName == GeneratorRunner.EndpointHintName("TestApp.Endpoints.Extra"));
     }
 
     [Fact]
@@ -310,7 +310,7 @@ public class IncrementalityTests
 
         ChangedOutputs(result).ShouldBe(4);
         result.GeneratedSources
-            .Single(source => source.HintName == EndpointHintName("TestApp.Endpoints.Users.Echo"))
+            .Single(source => source.HintName == GeneratorRunner.EndpointHintName("TestApp.Endpoints.Users.Echo"))
             .SourceText
             .ToString()
             .ShouldContain("routes, \"Users.Echo\", HandleMethod", Case.Sensitive);

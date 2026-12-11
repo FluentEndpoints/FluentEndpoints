@@ -1,12 +1,11 @@
 using FluentEndpoints.Validation.Analyzers.Tests.Helpers;
 using Shouldly;
-using static FluentEndpoints.Validation.Analyzers.Tests.Helpers.TestSources;
 
 namespace FluentEndpoints.Validation.Analyzers.Tests;
 
 public class MessagePlaceholderAnalyzerTests
 {
-    private static string Message(string placeholder) => Header + $$"""
+    private static string Message(string placeholder) => TestSources.Header + $$"""
         public static class Messages
         {
             public sealed record Limits(int Max);
@@ -32,7 +31,7 @@ public class MessagePlaceholderAnalyzerTests
 
         var diagnostic = diagnostics.ShouldHaveSingleItem();
         diagnostic.Id.ShouldBe("FE1006");
-        TextOf(diagnostic).ShouldBe(placeholder);
+        TestSources.TextOf(diagnostic).ShouldBe(placeholder);
     }
 
     [Theory]
@@ -56,7 +55,7 @@ public class MessagePlaceholderAnalyzerTests
     [Fact]
     public async Task Interpolated_String_Handler_That_Is_Not_A_Rule_Message_Is_Ignored()
     {
-        var diagnostics = await AnalyzerRunner.RunAsync(Header + """
+        var diagnostics = await AnalyzerRunner.RunAsync(TestSources.Header + """
             [System.Runtime.CompilerServices.InterpolatedStringHandler]
             public sealed class Other
             {

@@ -19,6 +19,7 @@ internal static class SupportedShapes
         using Microsoft.AspNetCore.Builder;
         using Microsoft.AspNetCore.Http;
         using Microsoft.AspNetCore.Http.HttpResults;
+        using Microsoft.AspNetCore.Http.Metadata;
         using Microsoft.AspNetCore.Mvc;
         using Microsoft.AspNetCore.Mvc.ModelBinding;
         using Microsoft.Extensions.Primitives;
@@ -633,14 +634,97 @@ internal static class SupportedShapes
 
         sealed class GetBody : IEndpoint
         {
-            public static void Map(IEndpointBuilder builder) => builder.MapGet("/body/get/{id}");
+            public static void Map(IEndpointBuilder builder) => builder.MapGet("/body/get/{id}/{version}");
 
             public string Handle(
                 int id,
+                [FromRoute] int version,
                 int[] ids,
                 string? filter,
                 [FromHeader(Name = "X-Tenant")] string tenant,
                 Item item) => "";
+        }
+
+        sealed class InferredArray : IEndpoint
+        {
+            public static void Map(IEndpointBuilder builder) => builder.MapGet("/body/inferred-array");
+
+            public int Handle(int[] ids) => ids.Length;
+        }
+
+        sealed class FloatDefaults : IEndpoint
+        {
+            public static void Map(IEndpointBuilder builder) => builder.MapGet("/values/float-defaults");
+
+            public string Handle(
+                float ratio = 1.5f,
+                float nan = float.NaN,
+                float up = float.PositiveInfinity,
+                float down = float.NegativeInfinity,
+                double dnan = double.NaN,
+                double dup = double.PositiveInfinity,
+                double ddown = double.NegativeInfinity,
+                double zero = -0.0,
+                double half = 0.5,
+                decimal money = -0.0m) => "";
+        }
+
+        readonly record struct Tagged(int Id) : IParsable<Tagged>, IEndpointParameterMetadataProvider
+        {
+            public static Tagged Parse(string s, IFormatProvider? provider) => default;
+
+            public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, out Tagged result)
+            {
+                result = default;
+                return s is not null;
+            }
+
+            public static void PopulateMetadata(ParameterInfo parameter, EndpointBuilder builder)
+            {
+            }
+        }
+
+        readonly record struct Priced(decimal Amount) : IParsable<Priced>, IEndpointMetadataProvider
+        {
+            public static Priced Parse(string s, IFormatProvider? provider) => default;
+
+            public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, out Priced result)
+            {
+                result = default;
+                return s is not null;
+            }
+
+            public static void PopulateMetadata(MethodInfo method, EndpointBuilder builder)
+            {
+            }
+        }
+
+        sealed class MetadataValues : IEndpoint
+        {
+            public static void Map(IEndpointBuilder builder) => builder.MapGet("/values/metadata");
+
+            public string Handle(Tagged tagged, Priced priced) => "";
+        }
+
+        sealed class RequiredPaging
+        {
+            [SetsRequiredMembers]
+            public RequiredPaging(long page)
+            {
+                Page = page;
+                Sort = "asc";
+            }
+
+            public long Page { get; }
+
+            public required string Sort { get; init; }
+        }
+
+        sealed class PagedList : IEndpoint
+        {
+            public static void Map(IEndpointBuilder builder) => builder.MapGet("/grouped/paged-list");
+
+            public string Handle([AsParameters] RequiredPaging paging) => "";
         }
 
         sealed class DefaultedText : IEndpoint

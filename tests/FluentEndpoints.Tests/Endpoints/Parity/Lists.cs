@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Primitives;
-using static FluentEndpoints.Tests.Endpoints.Parity.Display;
 
 namespace FluentEndpoints.Tests.Endpoints.Parity;
 
@@ -15,7 +14,10 @@ sealed class Lists : IEndpoint
         DateTime[]? dts,
         StringValues? sv,
         string?[]? os,
-        Uri[]? links)
-        => $"{Join(ni)} {Join(sa)} {Join(sh)} {Join(dts?.Select(d => d.ToString("O")).ToArray())} "
-            + $"{(sv is { } values ? $"{values.Count}:{values}" : "null")} {Join(os)} {Join(links)}";
+        Uri[]? links,
+        Shade?[]? nsh)
+        => $"{Display.Join(ni)} {Display.Join(sa)} {Display.Join(sh)} "
+            + $"{Display.Join(dts?.Select(d => d.ToString("O")).ToArray())} "
+            + $"{(sv is { } values ? $"{values.Count}:{values}" : "null")} "
+            + $"{Display.Join(os)} {Display.Join(links)} {Display.Join(nsh)}";
 }

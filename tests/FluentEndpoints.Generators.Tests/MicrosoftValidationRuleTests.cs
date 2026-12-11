@@ -1,6 +1,5 @@
 using FluentEndpoints.Generators.Tests.Helpers;
 using Shouldly;
-using static FluentEndpoints.Generators.Tests.Helpers.GeneratorRunner;
 
 namespace FluentEndpoints.Generators.Tests;
 
@@ -24,7 +23,7 @@ public class MicrosoftValidationRuleTests
     {
         var run = await Run(call, Endpoint);
 
-        Reported(run).ShouldBe(
+        GeneratorRunner.Reported(run).ShouldBe(
             [
                 (
                     "FE0016",
@@ -42,7 +41,7 @@ public class MicrosoftValidationRuleTests
     {
         var run = await Run("services.AddValidation()", "");
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -67,7 +66,7 @@ public class MicrosoftValidationRuleTests
             }
             """);
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -85,7 +84,7 @@ public class MicrosoftValidationRuleTests
             }
             """);
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 
@@ -104,7 +103,7 @@ public class MicrosoftValidationRuleTests
             }
             """);
 
-        Reported(run).ShouldBeEmpty();
+        GeneratorRunner.Reported(run).ShouldBeEmpty();
         run.CompilationDiagnostics.ShouldBeEmpty();
     }
 

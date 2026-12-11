@@ -256,26 +256,8 @@ internal static class ParameterEmitter
     internal static string Identifier(string name)
         => SyntaxFacts.GetKeywordKind(name) == SyntaxKind.None && name != "await" ? name : $"@{name}";
 
-    internal static void WriteBranch(IndentedTextWriter writer, string header, params string[] statements)
-    {
-        if (statements.Length == 1)
-        {
-            writer.WriteLine($"{header} {statements[0]}");
-            return;
-        }
-
-        writer.WriteLine(header);
-        writer.WriteLine("{");
-        writer.Indent++;
-
-        foreach (var statement in statements)
-        {
-            writer.WriteLine(statement);
-        }
-
-        writer.Indent--;
-        writer.WriteLine("}");
-    }
+    internal static void WriteBranch(IndentedTextWriter writer, string header, string statement)
+        => writer.WriteLine($"{header} {statement}");
 
     private static string LocalType(ParameterModel parameter) => parameter.IsNullableValueType ? parameter.Type : "var";
 

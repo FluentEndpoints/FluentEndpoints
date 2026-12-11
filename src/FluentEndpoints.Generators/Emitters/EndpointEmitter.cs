@@ -203,14 +203,7 @@ internal static class EndpointEmitter
 
             foreach (var line in block)
             {
-                if (line.Length == 0)
-                {
-                    writer.WriteLineNoTabs(string.Empty);
-                }
-                else
-                {
-                    writer.WriteLine(line);
-                }
+                writer.WriteLine(line);
             }
 
             previous = block;

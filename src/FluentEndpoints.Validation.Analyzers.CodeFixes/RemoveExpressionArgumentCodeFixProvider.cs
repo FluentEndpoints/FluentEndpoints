@@ -71,7 +71,10 @@ public sealed class RemoveExpressionArgumentCodeFixProvider : CodeFixProvider
                 lists.Add(found.List, entry);
             }
 
-            entry.Removed.Add(found.Argument);
+            if (!entry.Removed.Contains(found.Argument))
+            {
+                entry.Removed.Add(found.Argument);
+            }
         }
 
         return document.WithSyntaxRoot(root.ReplaceNodes(

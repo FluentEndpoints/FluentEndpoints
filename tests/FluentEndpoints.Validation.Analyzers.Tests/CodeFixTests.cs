@@ -230,6 +230,35 @@ public class CodeFixTests
         await VerifiedAsync(changed, remaining);
     }
 
+    [Fact]
+    public async Task Fix_All_Handles_The_Same_Diagnostic_Reported_Twice()
+    {
+        using var workspace = new AdhocWorkspace();
+        var document = CreateDocument(
+            workspace,
+            TestSources.Validator(
+                """RuleFor(x => x.End).InclusiveBetween(x => x.Start, x => x.Max, "Start", "Max");""",
+                "Booking"));
+        var context = new FixAllContext(
+            document,
+            s_provider,
+            FixAllScope.Document,
+            nameof(RemoveExpressionArgumentCodeFixProvider),
+            s_provider.FixableDiagnosticIds,
+            new AnalyzerDiagnosticProvider(copies: 2),
+            TestContext.Current.CancellationToken);
+
+        var action = await s_provider.GetFixAllProvider().ShouldNotBeNull().GetFixAsync(context);
+
+        var changed = await ChangedDocumentAsync(action.ShouldNotBeNull(), document);
+        (await changed.GetTextAsync(TestContext.Current.CancellationToken))
+            .ToString()
+            .ShouldBe(TestSources.Validator(
+                "RuleFor(x => x.End).InclusiveBetween(x => x.Start, x => x.Max);",
+                "Booking"));
+        await VerifiedAsync(changed, 0);
+    }
+
     private static async Task<string> FixAsync(string source, string? argument = null)
     {
         using var workspace = new AdhocWorkspace();
@@ -316,7 +345,7 @@ public class CodeFixTests
             .GetAnalyzerDiagnosticsAsync(cancellationToken);
     }
 
-    private sealed class AnalyzerDiagnosticProvider : FixAllContext.DiagnosticProvider
+    private sealed class AnalyzerDiagnosticProvider(int copies = 1) : FixAllContext.DiagnosticProvider
     {
         public override async Task<IEnumerable<Diagnostic>> GetAllDiagnosticsAsync(
             Project project,
@@ -335,8 +364,11 @@ public class CodeFixTests
         {
             var tree = await document.GetSyntaxTreeAsync(cancellationToken);
 
-            return (await AnalyzerDiagnosticsAsync(document.Project, cancellationToken))
-                .Where(diagnostic => diagnostic.Location.SourceTree == tree);
+            var diagnostics = (await AnalyzerDiagnosticsAsync(document.Project, cancellationToken))
+                .Where(diagnostic => diagnostic.Location.SourceTree == tree)
+                .ToList();
+
+            return Enumerable.Repeat(diagnostics, copies).SelectMany(copy => copy);
         }
     }
 }

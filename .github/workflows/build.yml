@@ -86,14 +86,15 @@ jobs:
         with:
           name: test-report (${{ matrix.sdk }})
           report-title: Test Report
-          path: "**/TestResults/**/*.trx"
+          path: "TestResults/*.trx"
           reporter: dotnet-trx
 
       - name: ReportGenerator
         uses: danielpalme/ReportGenerator-GitHub-Action@fd404d06b34ea07a99ad9bf691bfc0b2cb9fcdb4
         if: ${{ !cancelled() && matrix.coverage }}
         with:
-          reports: "**/TestResults/**/*.cobertura.xml"
+          reports: "TestResults/*.cobertura.xml"
+          assemblyfilters: '-Sample.*'
           filefilters: '-**/obj/**'
           targetdir: coverage-report
           reporttypes: Cobertura

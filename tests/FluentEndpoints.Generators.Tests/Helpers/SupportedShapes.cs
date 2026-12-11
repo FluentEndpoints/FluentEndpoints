@@ -664,7 +664,9 @@ internal static class SupportedShapes
                 double dnan = double.NaN,
                 double dup = double.PositiveInfinity,
                 double ddown = double.NegativeInfinity,
-                double zero = -0.0) => "";
+                double zero = -0.0,
+                double half = 0.5,
+                decimal money = -0.0m) => "";
         }
 
         readonly record struct Tagged(int Id) : IParsable<Tagged>, IEndpointParameterMetadataProvider

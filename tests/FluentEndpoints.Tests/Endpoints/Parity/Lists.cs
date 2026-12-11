@@ -15,7 +15,8 @@ sealed class Lists : IEndpoint
         DateTime[]? dts,
         StringValues? sv,
         string?[]? os,
-        Uri[]? links)
+        Uri[]? links,
+        Shade?[]? nsh)
         => $"{Join(ni)} {Join(sa)} {Join(sh)} {Join(dts?.Select(d => d.ToString("O")).ToArray())} "
-            + $"{(sv is { } values ? $"{values.Count}:{values}" : "null")} {Join(os)} {Join(links)}";
+            + $"{(sv is { } values ? $"{values.Count}:{values}" : "null")} {Join(os)} {Join(links)} {Join(nsh)}";
 }

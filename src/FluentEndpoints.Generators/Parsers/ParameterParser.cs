@@ -430,6 +430,7 @@ internal static class ParameterParser
             float => $"{literal}F",
             double d when double.IsNaN(d) => "double.NaN",
             double d when double.IsInfinity(d) => d > 0 ? "double.PositiveInfinity" : "double.NegativeInfinity",
+            double => $"{literal}D",
             decimal => $"{literal}M",
             _ => literal,
         };

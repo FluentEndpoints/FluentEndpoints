@@ -152,51 +152,86 @@ public class CodeFixTests
         actions.ShouldBeEmpty();
     }
 
-    [Fact]
-    public async Task Fix_All_Removes_Every_Explicit_Expression_In_The_Document()
+    [Theory]
+    [InlineData(
+        """
+        RuleFor(x => x.End, "One").NotEqual(0);
+        RuleFor(x => x.Start).InclusiveBetween(x => x.End, x => x.Max, "Two");
+        RuleFor(x => x.Max).GreaterThan(x => x.Start, "Three");
+        """,
+        """
+        RuleFor(x => x.End).NotEqual(0);
+        RuleFor(x => x.Start).InclusiveBetween(x => x.End, x => x.Max);
+        RuleFor(x => x.Max).GreaterThan(x => x.Start);
+        """,
+        0)]
+    [InlineData(
+        """RuleFor(x => x.End).InclusiveBetween(x => x.Start, x => x.Max, "Start", "Max");""",
+        "RuleFor(x => x.End).InclusiveBetween(x => x.Start, x => x.Max);",
+        0)]
+    [InlineData(
+        """
+        RuleFor(x => x.End).InclusiveBetween(
+            toExpression: "Max",
+            fromSelector: x => x.Start,
+            toSelector: x => x.Max,
+            fromExpression: "Start");
+        """,
+        """
+        RuleFor(x => x.End).InclusiveBetween(
+            fromSelector: x => x.Start,
+            toSelector: x => x.Max);
+        """,
+        0)]
+    [InlineData(
+        """RuleFor(x => x.End, "End").InclusiveBetween(x => x.Start, x => x.Max, "Start", "Max");""",
+        "RuleFor(x => x.End).InclusiveBetween(x => x.Start, x => x.Max);",
+        0)]
+    [InlineData(
+        """
+        RuleFor(x => x.End)
+            .ExclusiveBetween(x => x.Start, x => x.Max, "Start", "Max")
+            .InclusiveBetween(x => x.Start, x => x.Max, "Start", "Max");
+        """,
+        """
+        RuleFor(x => x.End)
+            .ExclusiveBetween(x => x.Start, x => x.Max)
+            .InclusiveBetween(x => x.Start, x => x.Max);
+        """,
+        0)]
+    [InlineData(
+        """
+        Func<Booking, int> max = x => x.Max;
+        RuleFor(x => x.End).InclusiveBetween(x => x.Start, max, "Start", "Max");
+        """,
+        """
+        Func<Booking, int> max = x => x.Max;
+        RuleFor(x => x.End).InclusiveBetween(x => x.Start, max, toExpression: "Max");
+        """,
+        1)]
+    public async Task Fix_All_Removes_Every_Fixable_Explicit_Expression_In_The_Document(
+        string statement,
+        string expected,
+        int remaining)
     {
         using var workspace = new AdhocWorkspace();
-        var (document, actions, _) = await RegisterAsync(
-            workspace,
-            TestSources.Validator(
-                """
-                RuleFor(x => x.End, "One").NotEqual(0);
-                RuleFor(x => x.Start).InclusiveBetween(x => x.End, x => x.Max, "Two");
-                RuleFor(x => x.Max).GreaterThan(x => x.Start, "Three");
-                """,
-                "Booking"),
-            "\"One\"");
+        var document = CreateDocument(workspace, TestSources.Validator(statement, "Booking"));
         var context = new FixAllContext(
             document,
             s_provider,
             FixAllScope.Document,
-            actions.Single().EquivalenceKey,
+            nameof(RemoveExpressionArgumentCodeFixProvider),
             s_provider.FixableDiagnosticIds,
             new AnalyzerDiagnosticProvider(),
             TestContext.Current.CancellationToken);
 
         var action = await s_provider.GetFixAllProvider().ShouldNotBeNull().GetFixAsync(context);
 
-        var operations = await action
-            .ShouldNotBeNull()
-            .GetOperationsAsync(TestContext.Current.CancellationToken);
-        var changed = operations
-            .OfType<ApplyChangesOperation>()
-            .Single()
-            .ChangedSolution
-            .GetDocument(document.Id)
-            .ShouldNotBeNull();
+        var changed = await ChangedDocumentAsync(action.ShouldNotBeNull(), document);
         (await changed.GetTextAsync(TestContext.Current.CancellationToken))
             .ToString()
-            .ShouldBe(TestSources.Validator(
-                """
-                RuleFor(x => x.End).NotEqual(0);
-                RuleFor(x => x.Start).InclusiveBetween(x => x.End, x => x.Max);
-                RuleFor(x => x.Max).GreaterThan(x => x.Start);
-                """,
-                "Booking"));
-        (await AnalyzerDiagnosticsAsync(changed.Project, TestContext.Current.CancellationToken))
-            .ShouldBeEmpty();
+            .ShouldBe(TestSources.Validator(expected, "Booking"));
+        await VerifiedAsync(changed, remaining);
     }
 
     private static async Task<string> FixAsync(string source, string? argument = null)
@@ -205,27 +240,37 @@ public class CodeFixTests
 
         var (document, actions, explicitCount) = await RegisterAsync(workspace, source, argument);
 
-        var operations = await actions
-            .Single(action => action.Title == "Let the compiler supply the selector text")
-            .GetOperationsAsync(TestContext.Current.CancellationToken);
-        var changed = operations
+        var changed = await ChangedDocumentAsync(
+            actions.Single(action => action.Title == "Let the compiler supply the selector text"),
+            document);
+        await VerifiedAsync(changed, explicitCount - 1);
+
+        return (await changed.GetTextAsync(TestContext.Current.CancellationToken)).ToString();
+    }
+
+    private static async Task<Document> ChangedDocumentAsync(CodeAction action, Document document)
+    {
+        var operations = await action.GetOperationsAsync(TestContext.Current.CancellationToken);
+
+        return operations
             .OfType<ApplyChangesOperation>()
             .Single()
             .ChangedSolution
-            .GetDocument(document.Id)!;
+            .GetDocument(document.Id)
+            .ShouldNotBeNull();
+    }
 
-        var compilation = (await changed.Project.GetCompilationAsync(TestContext.Current.CancellationToken))!;
+    private static async Task VerifiedAsync(Document changed, int remaining)
+    {
+        var compilation = await changed.Project.GetCompilationAsync(TestContext.Current.CancellationToken);
         compilation
+            .ShouldNotBeNull()
             .GetDiagnostics(TestContext.Current.CancellationToken)
             .Where(candidate => candidate.Severity == DiagnosticSeverity.Error)
             .ShouldBeEmpty();
-        (await compilation
-            .WithAnalyzers(AnalyzerRunner.CreateAnalyzers())
-            .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken))
-            .Count(candidate => candidate.Id == "FE1002")
-            .ShouldBe(explicitCount - 1);
-
-        return (await changed.GetTextAsync(TestContext.Current.CancellationToken)).ToString();
+        (await AnalyzerDiagnosticsAsync(changed.Project, TestContext.Current.CancellationToken))
+            .Count(candidate => s_provider.FixableDiagnosticIds.Contains(candidate.Id))
+            .ShouldBe(remaining);
     }
 
     private static async Task<(Document Document, List<CodeAction> Actions, int ExplicitCount)> RegisterAsync(
